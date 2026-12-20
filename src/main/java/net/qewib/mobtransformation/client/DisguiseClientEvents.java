@@ -1,6 +1,9 @@
 package net.qewib.mobtransformation.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
@@ -12,6 +15,8 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.qewib.mobtransformation.network.FormSyncPayload;
 
 public final class DisguiseClientEvents {
+    private static final Map<ModelPart, Boolean> PREVIOUS_VISIBILITY = new IdentityHashMap<>();
+
     private DisguiseClientEvents() {}
 
     public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
@@ -69,11 +74,19 @@ public final class DisguiseClientEvents {
     }
 
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
-        if (!ClientFormState.form(event.getRenderState().id).equals("human"))
-            event.getRenderer().getModel().allParts().forEach(part -> part.visible = false);
+        PREVIOUS_VISIBILITY.clear();
+        if (ClientFormState.form(event.getEntity().getId()).equals("human")) return;
+
+        for (ModelPart part : event.getRenderer().getModel().allParts()) {
+            PREVIOUS_VISIBILITY.put(part, part.visible);
+            part.visible = false;
+        }
     }
 
     public static void afterPlayer(RenderPlayerEvent.Post<?> event) {
-        event.getRenderer().getModel().allParts().forEach(part -> part.visible = true);
+        for (Map.Entry<ModelPart, Boolean> entry : PREVIOUS_VISIBILITY.entrySet()) {
+            entry.getKey().visible = entry.getValue();
+        }
+        PREVIOUS_VISIBILITY.clear();
     }
 }
