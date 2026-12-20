@@ -6,7 +6,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.qewib.mobtransformation.network.FormSyncPayload;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.qewib.mobtransformation.MobTransformation;
@@ -15,8 +15,8 @@ import net.qewib.mobtransformation.MobTransformation;
 public final class DisguiseClientEvents {
     private DisguiseClientEvents() {}
     @SubscribeEvent
-    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(FormSyncPayload.TYPE, FormSyncPayload.STREAM_CODEC,
+    public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
+        event.register(FormSyncPayload.TYPE,
             (payload, context) -> ClientFormState.set(payload.entityId(), payload.form()));
     }
     @SubscribeEvent
