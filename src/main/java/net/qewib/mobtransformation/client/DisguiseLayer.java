@@ -22,7 +22,7 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light,
                        AvatarRenderState state, float yRot, float xRot) {
-        String form=ClientFormState.form();
+        String form=ClientFormState.form(state.id);
         if(form.equals("human")) return;
         disguise.show(form);
         disguise.setupAnim(state);
