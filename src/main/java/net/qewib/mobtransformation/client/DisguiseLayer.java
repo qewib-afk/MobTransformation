@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.HumanoidArm;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,6 +22,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private record FormModel(DisguiseModel model, Identifier texture) {}
 
+    private static final Map<String, FormModel> FIRST_PERSON_MODELS = new HashMap<>();
     private final Map<String, FormModel> forms = new HashMap<>();
 
     public DisguiseLayer(AvatarRenderer<AbstractClientPlayer> parent, EntityModelSet models) {
@@ -37,9 +40,30 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
 
     private void add(EntityModelSet models, String form,
                      net.minecraft.client.model.geom.ModelLayerLocation layer, String texture) {
-        forms.put(form, new FormModel(
+        FormModel model = new FormModel(
             new DisguiseModel(models.bakeLayer(layer), form),
-            Identifier.fromNamespaceAndPath("minecraft", "textures/entity/" + texture)));
+            Identifier.fromNamespaceAndPath("minecraft", "textures/entity/" + texture));
+        forms.put(form, model);
+        FIRST_PERSON_MODELS.put(form, model);
+    }
+
+
+    public static boolean renderFirstPersonArm(RenderArmEvent<?> event, String form) {
+        FormModel selected = FIRST_PERSON_MODELS.get(form);
+        if (selected == null) return false;
+
+        var arm = selected.model().firstPersonArm(event.getArm() == HumanoidArm.RIGHT);
+        if (arm == null) return false;
+
+        var playerArm = event.getArmPart();
+        arm.setPos(playerArm.x, playerArm.y, playerArm.z);
+        arm.setRotation(playerArm.xRot, playerArm.yRot, playerArm.zRot);
+
+        event.setCanceled(true);
+        event.getSubmitNodeCollector().order(1).submitModelPart(
+            arm, event.getPoseStack(), RenderTypes.entityCutout(selected.texture()),
+            event.getLightCoords(), OverlayTexture.NO_OVERLAY, null);
+        return true;
     }
 
     @Override
