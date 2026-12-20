@@ -22,10 +22,10 @@ Implemented ability actions:
 Some passive traits are also present (zombie regeneration, spider wall-climb assist and bat fall control).
 
 ## Important status
-The actual player-to-mob model replacement, mob-specific animation, accurate hitboxes/eye height, and full vanilla mob AI are **not implemented yet**. The abilities above are gameplay effects, not proof that the player is rendered as that mob. This project is still under development and the JAR must be validated by GitHub Actions before it should be installed.
+A client-side disguise renderer now draws a distinct geometric silhouette for each of the nine forms, hides the normal player mesh, and applies basic head tracking and gait/wing/leg motion. These are custom approximation meshes, not exact vanilla model copies: per-mob UV layouts, full vanilla animation rigs, first-person arm replacement, accurate hitboxes/eye height, and full vanilla mob AI are still outstanding. The disguise selection is currently local-client state, so other players do not yet see synchronized transformations. This project is still under development and the JAR must be validated by a successful Minecraft 26.2 build before it should be installed.
 
 ## Build
-Pushes to `main` trigger the GitHub Actions build workflow. The JAR is uploaded as a workflow artifact if compilation succeeds.
+Pushes trigger the GitHub Actions build workflow. The JAR is uploaded as a workflow artifact if compilation succeeds.
 
 
 ## Client-side disguise models (work in progress)
@@ -33,3 +33,7 @@ Pushes to `main` trigger the GitHub Actions build workflow. The JAR is uploaded 
 The client renderer now registers nine separate geometric disguise meshes (zombie, skeleton, spider, wolf, cow, creeper, enderman, bat, and Warden) and switches the visible mesh when a form is selected. The player base model is hidden while the disguise is active. The meshes currently use Minecraft's built-in mob texture resources with a shared provisional UV layout; they are custom silhouettes, not yet pixel-perfect copies of each vanilla mob model, and do not yet reproduce each mob's complete animation rig. The selected form is currently tracked locally for rendering, so remote-player disguise synchronization is still pending.
 
 **Build status:** this rendering integration has not yet been confirmed by a successful Minecraft 26.2 build or in-game test. Do not treat the repository as a verified release until the GitHub Actions build passes and the models are tested in-game.
+
+
+## Validation notes
+The model renderer and animation changes have been committed, but GitHub Actions has not reported a run for these commits. Compilation and in-game behavior therefore remain unverified; this repository is not yet a tested release.
