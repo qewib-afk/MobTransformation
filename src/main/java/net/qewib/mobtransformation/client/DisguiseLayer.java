@@ -1,9 +1,9 @@
 package net.qewib.mobtransformation.client;
 
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.AvatarRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -15,18 +15,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 /** Draws the selected mob geometry over the avatar renderer. */
 public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final DisguiseModel disguise;
+
     public DisguiseLayer(AvatarRenderer<AbstractClientPlayer> parent, EntityModelSet models) {
         super(parent);
         this.disguise = new DisguiseModel(models.bakeLayer(DisguiseModel.LAYER));
     }
+
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light,
                        AvatarRenderState state, float yRot, float xRot) {
-        String form=ClientFormState.form(state.id);
-        if(form.equals("human")) return;
+        String form = ClientFormState.form(state.id);
+        if (form.equals("human")) return;
         disguise.show(form);
         disguise.setupAnim(state);
-        Identifier texture=Identifier.fromNamespaceAndPath("minecraft", "textures/entity/"+switch(form) {
+        Identifier texture = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/" + switch (form) {
             case "zombie" -> "zombie/zombie.png";
             case "skeleton" -> "skeleton/skeleton.png";
             case "spider" -> "spider/spider.png";
