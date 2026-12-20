@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.neoforged.neoforge.event.entity.EntityEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -36,21 +35,16 @@ public record FormPayload(String form) implements CustomPacketPayload {
         if (!requested.equals("human") && !java.util.Arrays.asList(MobTransformation.FORMS).contains(requested)) return;
         player.getPersistentData().putString("mobtransformation.form", requested);
         player.refreshDimensions();
-        player.displayClientMessage(Component.literal(
-            requested.equals("human") ? "Returned to human form." : "Selected form: " + requested), true);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
             new FormSyncPayload(player.getId(), requested));
     }
 
-
     public static void onEntitySize(EntityEvent.Size event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        String form = player.getPersistentData().getString("mobtransformation.form");
+        String form = player.getPersistentData().getString("mobtransformation.form").orElse("");
         if (form.isEmpty() || form.equals("human")) return;
         if (event.getPose() != Pose.STANDING && event.getPose() != Pose.CROUCHING) return;
-        float width;
-        float height;
-        float eye;
+        float width, height, eye;
         switch (form) {
             case "spider" -> { width = 1.35F; height = 0.9F; eye = 0.72F; }
             case "bat" -> { width = 0.55F; height = 0.9F; eye = 0.68F; }
@@ -72,8 +66,7 @@ public record FormPayload(String form) implements CustomPacketPayload {
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer tracker
             && event.getTarget() instanceof ServerPlayer target) {
-            String form = target.getPersistentData().getString("mobtransformation.form");
-            if (form.isEmpty()) form = "human";
+            String form = target.getPersistentData().getString("mobtransformation.form").orElse("human");
             PacketDistributor.sendToPlayer(tracker, new FormSyncPayload(target.getId(), form));
         }
     }
@@ -81,7 +74,7 @@ public record FormPayload(String form) implements CustomPacketPayload {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.level().isClientSide() || !player.isAlive()) return;
-        String form = player.getPersistentData().getString("mobtransformation.form");
+        String form = player.getPersistentData().getString("mobtransformation.form").orElse("");
         if (form.isEmpty() || form.equals("human")) return;
         long now = player.level().getGameTime();
         switch (form) {
@@ -103,6 +96,6 @@ public record FormPayload(String form) implements CustomPacketPayload {
     }
 
     public static void send(String form) {
-        PacketDistributor.sendToServer(new FormPayload(form));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new FormPayload(form));
     }
 }
