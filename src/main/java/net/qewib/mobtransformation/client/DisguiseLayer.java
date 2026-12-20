@@ -1,6 +1,6 @@
 package net.qewib.mobtransformation.client;
 
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.AvatarRenderer;
@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.world.entity.player.AbstractClientPlayer;
+import net.minecraft.client.player.AbstractClientPlayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 /** Draws the selected mob geometry over the avatar renderer. */
