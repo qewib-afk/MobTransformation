@@ -56,8 +56,12 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
         if (arm == null) return false;
 
         var playerArm = event.getArmPart();
-        arm.setPos(playerArm.x, playerArm.y, playerArm.z);
-        arm.setRotation(playerArm.xRot, playerArm.yRot, playerArm.zRot);
+        arm.x = playerArm.x;
+        arm.y = playerArm.y;
+        arm.z = playerArm.z;
+        arm.xRot = playerArm.xRot;
+        arm.yRot = playerArm.yRot;
+        arm.zRot = playerArm.zRot;
 
         event.setCanceled(true);
         event.getSubmitNodeCollector().order(1).submitModelPart(
