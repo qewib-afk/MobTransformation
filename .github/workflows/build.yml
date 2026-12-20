@@ -1,4 +1,4 @@
-name: Build Forge mod
+name: Build NeoForge mod
 
 on:
   push:
@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java 25
@@ -21,28 +21,18 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Download official Forge 26.2 MDK
-        run: |
-          curl -fL --retry 3 \
-            https://maven.minecraftforge.net/net/minecraftforge/forge/26.2-65.1.10/forge-26.2-65.1.10-mdk.zip \
-            -o forge-mdk.zip
-          mkdir forge-mdk
-          unzip -q forge-mdk.zip -d forge-mdk
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
 
-      - name: Add mod source
-        run: |
-          rm -rf forge-mdk/src
-          cp -a src forge-mdk/src
-          chmod +x forge-mdk/gradlew
-
-      - name: Build
-        working-directory: forge-mdk
-        run: ./gradlew --no-daemon build
+      - name: Build mod
+        run: gradle --no-daemon build
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: MobTransformation-Forge-26.2
-          path: forge-mdk/build/libs/*.jar
+          name: MobTransformation-NeoForge-26.2
+          path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
