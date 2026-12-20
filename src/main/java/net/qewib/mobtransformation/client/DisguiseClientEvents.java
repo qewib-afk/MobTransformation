@@ -73,11 +73,9 @@ public final class DisguiseClientEvents {
 
 
     public static void renderFirstPersonArm(RenderArmEvent<?> event) {
-        // Until a dedicated first-person model is available, suppress the Steve/Alex
-        // arm instead of drawing a wrongly mapped mob texture over it.
-        if (!ClientFormState.form(event.getAvatar().getId()).equals("human")) {
-            event.setCanceled(true);
-        }
+        String form = ClientFormState.form(event.getAvatar().getId());
+        if (form.equals("human")) return;
+        if (!DisguiseLayer.renderFirstPersonArm(event, form)) event.setCanceled(true);
     }
 
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
