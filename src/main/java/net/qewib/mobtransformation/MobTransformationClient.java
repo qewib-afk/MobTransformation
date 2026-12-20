@@ -17,7 +17,6 @@ public final class MobTransformationClient {
     public MobTransformationClient(IEventBus modBus) {
         modBus.addListener(ClientKeys::register);
         modBus.addListener(DisguiseClientEvents::registerPayloads);
-        modBus.addListener(DisguiseClientEvents::registerModels);
         modBus.addListener(DisguiseClientEvents::addPlayerLayers);
 
         NeoForge.EVENT_BUS.addListener(this::clientTick);
