@@ -21,7 +21,7 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Download Forge 26.2 MDK
+      - name: Download official Forge 26.2 MDK
         run: |
           curl -fL --retry 3 \
             https://maven.minecraftforge.net/net/minecraftforge/forge/26.2-65.1.10/forge-26.2-65.1.10-mdk.zip \
@@ -29,13 +29,10 @@ jobs:
           mkdir forge-mdk
           unzip -q forge-mdk.zip -d forge-mdk
 
-      - name: Add mod sources
+      - name: Add mod source
         run: |
           rm -rf forge-mdk/src
           cp -a src forge-mdk/src
-          cp gradle.properties forge-mdk/gradle.properties
-          cp build.gradle forge-mdk/build.gradle
-          cp settings.gradle forge-mdk/settings.gradle
           chmod +x forge-mdk/gradlew
 
       - name: Build
