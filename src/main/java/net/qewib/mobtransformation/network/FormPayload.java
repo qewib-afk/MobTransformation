@@ -7,6 +7,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -32,10 +35,38 @@ public record FormPayload(String form) implements CustomPacketPayload {
         String requested = payload.form().toLowerCase(java.util.Locale.ROOT);
         if (!requested.equals("human") && !java.util.Arrays.asList(MobTransformation.FORMS).contains(requested)) return;
         player.getPersistentData().putString("mobtransformation.form", requested);
+        player.refreshDimensions();
         player.displayClientMessage(Component.literal(
             requested.equals("human") ? "Returned to human form." : "Selected form: " + requested), true);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
             new FormSyncPayload(player.getId(), requested));
+    }
+
+
+    public static void onEntitySize(EntityEvent.Size event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        String form = player.getPersistentData().getString("mobtransformation.form");
+        if (form.isEmpty() || form.equals("human")) return;
+        if (event.getPose() != Pose.STANDING && event.getPose() != Pose.CROUCHING) return;
+        float width;
+        float height;
+        float eye;
+        switch (form) {
+            case "spider" -> { width = 1.35F; height = 0.9F; eye = 0.72F; }
+            case "bat" -> { width = 0.55F; height = 0.9F; eye = 0.68F; }
+            case "wolf" -> { width = 0.75F; height = 0.95F; eye = 0.72F; }
+            case "cow" -> { width = 0.9F; height = 1.4F; eye = 1.15F; }
+            case "enderman" -> { width = 0.6F; height = 2.9F; eye = 2.55F; }
+            case "warden" -> { width = 0.9F; height = 2.9F; eye = 2.45F; }
+            case "creeper" -> { width = 0.6F; height = 1.7F; eye = 1.45F; }
+            case "skeleton" -> { width = 0.6F; height = 1.99F; eye = 1.74F; }
+            default -> { width = 0.6F; height = 1.95F; eye = 1.62F; }
+        }
+        if (event.getPose() == Pose.CROUCHING) {
+            height = Math.min(height, 1.5F);
+            eye = Math.min(eye, 1.27F);
+        }
+        event.setNewSize(EntityDimensions.scalable(width, height).withEyeHeight(eye));
     }
 
     public static void onStartTracking(PlayerEvent.StartTracking event) {
