@@ -2,7 +2,6 @@ package net.qewib.mobtransformation.client;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.player.PlayerModel;
@@ -18,10 +17,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.vertex.PoseStack;
 
-/** Renders the real vanilla mob mesh and its matching vanilla texture over the avatar. */
+/** Uses only the selected vanilla mob mesh; player armor and skin layers are bypassed. */
 public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private record FormModel(DisguiseModel model, Identifier texture) {}
-
     private static final Map<String, FormModel> FIRST_PERSON_MODELS = new HashMap<>();
     private final Map<String, FormModel> forms = new HashMap<>();
 
@@ -40,33 +38,35 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
 
     private void add(EntityModelSet models, String form,
                      net.minecraft.client.model.geom.ModelLayerLocation layer, String texture) {
-        FormModel model = new FormModel(
-            new DisguiseModel(models.bakeLayer(layer), form),
+        FormModel model = new FormModel(new DisguiseModel(models.bakeLayer(layer), form),
             Identifier.fromNamespaceAndPath("minecraft", "textures/entity/" + texture));
         forms.put(form, model);
         FIRST_PERSON_MODELS.put(form, model);
     }
 
+    public static boolean renderPlayer(AvatarRenderState state, PoseStack poseStack,
+                                       SubmitNodeCollector collector, String form) {
+        FormModel selected = FIRST_PERSON_MODELS.get(form);
+        if (selected == null) return false;
+        selected.model().setupAnim(state);
+        collector.order(1).submitModel(selected.model(), state, poseStack,
+            RenderTypes.entityCutout(selected.texture()), state.lightCoords,
+            OverlayTexture.NO_OVERLAY, -1, null, 0, null);
+        return true;
+    }
 
     public static boolean renderFirstPersonArm(RenderArmEvent<?> event, String form) {
         FormModel selected = FIRST_PERSON_MODELS.get(form);
         if (selected == null) return false;
-
         var arm = selected.model().firstPersonArm(event.getArm() == HumanoidArm.RIGHT);
         if (arm == null) return false;
-
         var playerArm = event.getArmPart();
-        arm.x = playerArm.x;
-        arm.y = playerArm.y;
-        arm.z = playerArm.z;
-        arm.xRot = playerArm.xRot;
-        arm.yRot = playerArm.yRot;
-        arm.zRot = playerArm.zRot;
-
+        arm.x = playerArm.x; arm.y = playerArm.y; arm.z = playerArm.z;
+        arm.xRot = playerArm.xRot; arm.yRot = playerArm.yRot; arm.zRot = playerArm.zRot;
         event.setCanceled(true);
-        event.getSubmitNodeCollector().order(1).submitModelPart(
-            arm, event.getPoseStack(), RenderTypes.entityCutout(selected.texture()),
-            event.getLightCoords(), OverlayTexture.NO_OVERLAY, null);
+        event.getSubmitNodeCollector().order(1).submitModelPart(arm, event.getPoseStack(),
+            RenderTypes.entityCutout(selected.texture()), event.getLightCoords(),
+            OverlayTexture.NO_OVERLAY, null);
         return true;
     }
 
@@ -75,7 +75,6 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
                        AvatarRenderState state, float yRot, float xRot) {
         FormModel selected = forms.get(ClientFormState.form(state.id));
         if (selected == null) return;
-
         selected.model().setupAnim(state);
         collector.order(1).submitModel(selected.model(), state, poseStack,
             RenderTypes.entityCutout(selected.texture()), light, OverlayTexture.NO_OVERLAY,
