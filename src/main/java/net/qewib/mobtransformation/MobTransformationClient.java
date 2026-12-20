@@ -6,6 +6,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.qewib.mobtransformation.client.ClientKeys;
 import net.qewib.mobtransformation.client.DisguiseClientEvents;
 import net.qewib.mobtransformation.client.FormSelectionScreen;
@@ -23,6 +24,7 @@ public final class MobTransformationClient {
         NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::onSize);
         NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::beforePlayer);
         NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::afterPlayer);
+        NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::renderFirstPersonArm);
     }
 
     private void clientTick(ClientTickEvent.Post event) {
