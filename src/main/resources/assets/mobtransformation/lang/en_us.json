@@ -2,5 +2,6 @@
   "key.categories.mobtransformation": "Mob Transformation",
   "key.category.mobtransformation.main": "Mob Transformation",
   "key.mobtransformation.menu": "Open transformation menu",
-  "key.mobtransformation.reset": "Return to human form"
+  "key.mobtransformation.reset": "Return to human form",
+  "key.mobtransformation.ability": "Use mob ability"
 }
