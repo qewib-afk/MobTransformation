@@ -6,12 +6,19 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.qewib.mobtransformation.network.FormSyncPayload;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.qewib.mobtransformation.MobTransformation;
 
 @EventBusSubscriber(modid=MobTransformation.MOD_ID, value=Dist.CLIENT, bus=EventBusSubscriber.Bus.MOD)
 public final class DisguiseClientEvents {
     private DisguiseClientEvents() {}
+    @SubscribeEvent
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(FormSyncPayload.TYPE, FormSyncPayload.STREAM_CODEC,
+            (payload, context) -> ClientFormState.set(payload.entityId(), payload.form()));
+    }
     @SubscribeEvent
     public static void registerModels(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.add(DisguiseModel.LAYER, DisguiseModel::createBodyLayer);
@@ -30,7 +37,7 @@ final class DisguiseRenderEvents {
     private DisguiseRenderEvents() {}
     @SubscribeEvent
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
-        if(!ClientFormState.form().equals("human")) event.getRenderer().getModel().allParts().forEach(part -> part.visible = false);
+        if(!ClientFormState.form(event.getRenderState().id).equals("human")) event.getRenderer().getModel().allParts().forEach(part -> part.visible = false);
     }
     @SubscribeEvent
     public static void afterPlayer(RenderPlayerEvent.Post<?> event) {
