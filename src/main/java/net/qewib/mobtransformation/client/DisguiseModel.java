@@ -44,17 +44,27 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
 
     private static void addHumanoid(PartDefinition root,String name,float width,float height,float depth,int extra) {
         PartDefinition p=root.addOrReplaceChild(name,CubeListBuilder.create(),PartPose.ZERO);
-        float head= name.equals("enderman") ? 8 : width;
-        p.addOrReplaceChild("head",CubeListBuilder.create().texOffs(0,0).addBox(-head/2,-height-8,-depth/2,head,8,depth),PartPose.ZERO);
-        p.addOrReplaceChild("body",CubeListBuilder.create().texOffs(0,16).addBox(-width/2,-height,-depth/2,width,height,depth),PartPose.ZERO);
-        p.addOrReplaceChild("left_leg",CubeListBuilder.create().texOffs(0,32).addBox(-2,0,-2,4, height/2,4),PartPose.offset(width/4,0,0));
-        p.addOrReplaceChild("right_leg",CubeListBuilder.create().texOffs(16,32).addBox(-2,0,-2,4,height/2,4),PartPose.offset(-width/4,0,0));
-        p.addOrReplaceChild("left_arm",CubeListBuilder.create().texOffs(32,16).addBox(-1,-2,-2,3,height/2,4),PartPose.offset(width/2,-height+1,0));
-        p.addOrReplaceChild("right_arm",CubeListBuilder.create().texOffs(44,16).addBox(-2,-2,-2,3,height/2,4),PartPose.offset(-width/2,-height+1,0));
-        if(extra==1) p.addOrReplaceChild("nose",CubeListBuilder.create().texOffs(32,0).addBox(-2,-2,-2,4,4,4),PartPose.offset(0,-height-2,-depth/2-1));
-        if(extra==2) {
-            p.addOrReplaceChild("horns",CubeListBuilder.create().texOffs(64,0).addBox(-9,-height-5,-3,18,5,6),PartPose.ZERO);
-            p.addOrReplaceChild("chest",CubeListBuilder.create().texOffs(64,16).addBox(-8,-height+3,-5,16,10,10),PartPose.ZERO);
+        float head = name.equals("enderman") ? 8 : width;
+        float legHeight = name.equals("enderman") ? 16 : 12;
+        p.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0,0)
+            .addBox(-head/2, -8, -depth/2, head, 8, depth), PartPose.ZERO);
+        p.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0,16)
+            .addBox(-width/2, 0, -depth/2, width, height, depth), PartPose.ZERO);
+        p.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0,32)
+            .addBox(-2, 0, -2, 4, legHeight, 4), PartPose.offset(width/4, height, 0));
+        p.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(16,32)
+            .addBox(-2, 0, -2, 4, legHeight, 4), PartPose.offset(-width/4, height, 0));
+        p.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(32,16)
+            .addBox(-1, 0, -2, 3, height, 4), PartPose.offset(width/2, 2, 0));
+        p.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(44,16)
+            .addBox(-2, 0, -2, 3, height, 4), PartPose.offset(-width/2, 2, 0));
+        if (extra == 1) p.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(32,0)
+            .addBox(-2,-2,-2,4,4,4), PartPose.offset(0,-2,-depth/2-1));
+        if (extra == 2) {
+            p.addOrReplaceChild("horns", CubeListBuilder.create().texOffs(64,0)
+                .addBox(-9,-5,-3,18,5,6), PartPose.ZERO);
+            p.addOrReplaceChild("chest", CubeListBuilder.create().texOffs(64,16)
+                .addBox(-8,3,-5,16,10,10), PartPose.ZERO);
         }
     }
 
