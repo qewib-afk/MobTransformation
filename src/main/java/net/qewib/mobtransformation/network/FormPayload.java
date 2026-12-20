@@ -66,7 +66,5 @@ public record FormPayload(String form) implements CustomPacketPayload {
         }
     }
 
-    public static void send(String form) {
-        PacketDistributor.sendToServer(new FormPayload(form));
-    }
+    public static void send(String form) {\n        net.qewib.mobtransformation.client.ClientFormState.set(form);\n        PacketDistributor.sendToServer(new FormPayload(form));\n    }
 }
