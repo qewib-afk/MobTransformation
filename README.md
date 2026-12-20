@@ -1,12 +1,28 @@
 # Mob Transformation — NeoForge 26.2
 
-Client controls:
-- V: open the transformation selection menu.
-- R: return to human form.
+## Controls
+- **V** — open the mob selection menu.
+- **R** — return to human form.
+- **G** — use the selected form's special ability.
 
-The first development milestone contains the key mappings, selection screen, serverbound payload, and server-side form state for zombie, skeleton, spider, wolf, cow, creeper, enderman, bat, and warden.
+## Current implementation
+The selection screen offers zombie, skeleton, spider, wolf, cow, creeper, enderman, bat and warden. The selected form is stored server-side.
 
-**Important:** this milestone does not yet replace the player's rendered model or implement the individual mob abilities. Those require dedicated rendering and gameplay systems and are not claimed as complete.
+Implemented ability actions:
+- **Creeper:** short-radius explosion which does not destroy blocks; the player also takes recoil damage.
+- **Warden:** directional sonic-boom attack with the Warden damage type, sound and sonic-boom particle.
+- **Enderman:** short random teleport.
+- **Wolf:** temporary speed boost.
+- **Zombie:** instant self-heal.
+- **Bat:** slow falling.
+- **Spider:** slows nearby visible living targets.
+- **Cow:** restores hunger and a little health.
+- **Skeleton:** short-range piercing hit along the player's aim.
+
+Some passive traits are also present (zombie regeneration, spider wall-climb assist and bat fall control).
+
+## Important status
+The actual player-to-mob model replacement, mob-specific animation, accurate hitboxes/eye height, and full vanilla mob AI are **not implemented yet**. The abilities above are gameplay effects, not proof that the player is rendered as that mob. This project is still under development and the JAR must be validated by GitHub Actions before it should be installed.
 
 ## Build
-GitHub Actions builds the project on pushes to main and uploads the JAR as an artifact.
+Pushes to `main` trigger the GitHub Actions build workflow. The JAR is uploaded as a workflow artifact if compilation succeeds.
