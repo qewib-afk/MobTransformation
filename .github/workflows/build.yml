@@ -33,7 +33,7 @@ jobs:
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            if gradle --no-daemon --refresh-dependencies build; then
+            if gradle --no-daemon --refresh-dependencies build --stacktrace --info 2>&1 | tee build.log; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -42,6 +42,15 @@ jobs:
             fi
           done
           exit 1
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MobTransformation-build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
