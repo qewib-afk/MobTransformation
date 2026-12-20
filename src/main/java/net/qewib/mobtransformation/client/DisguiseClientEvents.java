@@ -1,7 +1,7 @@
 package net.qewib.mobtransformation.client;
 
 import net.minecraft.client.renderer.entity.AvatarRenderer;
-import net.minecraft.world.entity.player.AbstractClientPlayer;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,10 +30,10 @@ final class DisguiseRenderEvents {
     private DisguiseRenderEvents() {}
     @SubscribeEvent
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
-        if(!ClientFormState.form().equals("human")) event.getRenderer().getModel().setAllVisible(false);
+        if(!ClientFormState.form().equals("human")) event.getRenderer().getModel().allParts().forEach(part -> part.visible = false);
     }
     @SubscribeEvent
     public static void afterPlayer(RenderPlayerEvent.Post<?> event) {
-        event.getRenderer().getModel().setAllVisible(true);
+        event.getRenderer().getModel().allParts().forEach(part -> part.visible = true);
     }
 }
