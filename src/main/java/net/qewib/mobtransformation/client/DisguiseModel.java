@@ -82,6 +82,13 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
         }
     }
 
+    public ModelPart firstPersonArm(boolean right) {
+        if (!form.equals("zombie") && !form.equals("skeleton") && !form.equals("enderman")) {
+            return null;
+        }
+        return root.getChild(right ? "right_arm" : "left_arm");
+    }
+
     private static void animateBat(ModelPart root, float age, float yaw, float pitch) {
         root.getChild("head").yRot = yaw;
         root.getChild("head").xRot = pitch;
