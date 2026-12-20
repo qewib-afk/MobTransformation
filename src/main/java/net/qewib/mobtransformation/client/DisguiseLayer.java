@@ -39,6 +39,6 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
             default -> "zombie/zombie.png";
         });
         collector.order(1).submitModel(disguise, state, poseStack,
-            RenderType.entityCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, -1, null);
+            RenderType.entityCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
     }
 }
