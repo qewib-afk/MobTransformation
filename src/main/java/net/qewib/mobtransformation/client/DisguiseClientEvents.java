@@ -6,6 +6,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
