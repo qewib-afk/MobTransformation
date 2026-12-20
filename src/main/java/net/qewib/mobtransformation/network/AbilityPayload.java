@@ -29,13 +29,10 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
     private static void handle(AbilityPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !player.isAlive()) return;
         if (!(player.level() instanceof ServerLevel level)) return;
-        String form = player.getPersistentData().getString("mobtransformation.form");
+        String form = player.getPersistentData().getString("mobtransformation.form").orElse("");
         long now = level.getGameTime();
-        long ready = player.getPersistentData().getLong("mobtransformation.ability_ready");
-        if (now < ready) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal("Ability is recharging."), true);
-            return;
-        }
+        long ready = player.getPersistentData().getLong("mobtransformation.ability_ready").orElse(0L);
+        if (now < ready) return;
         player.getPersistentData().putLong("mobtransformation.ability_ready", now + 100);
         switch (form) {
             case "creeper" -> {
@@ -45,12 +42,12 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
             }
             case "warden" -> sonicBoom(player, level);
             case "enderman" -> {
-                if (!player.randomTeleport(12.0, 6.0, true)) {
-                    player.getPersistentData().putLong("mobtransformation.ability_ready", now + 20);
-                }
+                double dx = (player.getRandom().nextDouble() - 0.5) * 24.0;
+                double dz = (player.getRandom().nextDouble() - 0.5) * 24.0;
+                player.randomTeleport(player.getX() + dx, player.getY(), player.getZ() + dz, true);
             }
             case "wolf" -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 160, 1));
+                net.minecraft.world.effect.MobEffects.SPEED, 160, 1));
             case "zombie" -> player.heal(5.0F);
             case "bat" -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                 net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200, 0));
@@ -58,7 +55,7 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
                 for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                     player.getBoundingBox().inflate(5), e -> e != player && e.isAlive() && player.hasLineOfSight(e))) {
                     target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
+                        net.minecraft.world.effect.MobEffects.SLOWNESS, 80, 2));
                 }
             }
             case "cow" -> {
@@ -79,8 +76,7 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
                     }
                 }
             }
-            default -> player.displayClientMessage(
-                net.minecraft.network.chat.Component.literal("Choose a mob form first."), true);
+            default -> { }
         }
     }
 
@@ -88,8 +84,7 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
         Vec3 start = player.getEyePosition();
         Vec3 direction = player.getLookAngle().normalize();
         Vec3 end = start.add(direction.scale(18.0));
-        level.playSound(null, player.blockPosition(),
-            net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM,
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM,
             net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.SONIC_BOOM,
             end.x, end.y, end.z, 1, 0, 0, 0, 0);
@@ -101,11 +96,10 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
             if (distance < 0 || distance > 18) continue;
             if (offset.subtract(direction.scale(distance)).length() > 1.35) continue;
             target.hurt(player.damageSources().sonicBoom(player), 10.0F);
-            target.knockback(2.0, -direction.x, -direction.z);
         }
     }
 
     public static void send() {
-        PacketDistributor.sendToServer(new AbilityPayload(true));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilityPayload(true));
     }
 }
