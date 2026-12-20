@@ -38,7 +38,15 @@ public final class DisguiseClientEvents {
 
     public static void onSize(EntityEvent.Size event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        String form = ClientFormState.form(player.getId());
+        // EntityEvent.Size fires from Entity's constructor before the entity receives
+        // a runtime ID. A client player can therefore throw here during world login.
+        final int entityId;
+        try {
+            entityId = player.getId();
+        } catch (IllegalStateException notYetAddedToLevel) {
+            return;
+        }
+        String form = ClientFormState.form(entityId);
         if (form.equals("human")) return;
         if (event.getPose() != Pose.STANDING && event.getPose() != Pose.CROUCHING) return;
         float width, height, eye;
