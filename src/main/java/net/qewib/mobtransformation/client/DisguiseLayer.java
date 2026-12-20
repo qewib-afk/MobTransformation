@@ -1,7 +1,7 @@
 package net.qewib.mobtransformation.client;
 
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -41,6 +41,6 @@ public final class DisguiseLayer extends RenderLayer<AvatarRenderState, PlayerMo
             default -> "zombie/zombie.png";
         });
         collector.order(1).submitModel(disguise, state, poseStack,
-            RenderType.entityCutoutNoCull(texture), light, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
+            RenderTypes.entityCutout(texture), light, OverlayTexture.NO_OVERLAY, -1, null, 0, null);
     }
 }
