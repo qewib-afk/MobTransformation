@@ -19,6 +19,8 @@ public final class ClientKeys {
         "key.mobtransformation.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORY);
     private static final KeyMapping RESET = new KeyMapping(
         "key.mobtransformation.reset", InputConstants.Type.KEYSYM, InputConstants.KEY_R, CATEGORY);
+    private static final KeyMapping ABILITY = new KeyMapping(
+        "key.mobtransformation.ability", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
 
     private ClientKeys() {}
 
@@ -28,6 +30,7 @@ public final class ClientKeys {
         public static void registerKeys(RegisterKeyMappingsEvent event) {
             event.register(OPEN_MENU);
             event.register(RESET);
+            event.register(ABILITY);
         }
     }
 
@@ -41,6 +44,9 @@ public final class ClientKeys {
             }
             while (RESET.consumeClick()) {
                 if (mc.player != null) FormPayload.send("human");
+            }
+            while (ABILITY.consumeClick()) {
+                if (mc.player != null) net.qewib.mobtransformation.network.AbilityPayload.send();
             }
         }
     }
