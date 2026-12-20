@@ -10,7 +10,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.neoforged.neoforge.event.entity.EntityEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.qewib.mobtransformation.network.FormSyncPayload;
@@ -31,9 +30,6 @@ public final class DisguiseClientEvents {
         });
     }
 
-    public static void registerModels(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(DisguiseModel.LAYER, DisguiseModel::createBodyLayer);
-    }
 
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
