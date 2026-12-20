@@ -17,5 +17,6 @@ public final class MobTransformation {
         modBus.addListener(FormPayload::register);
         modBus.addListener(net.qewib.mobtransformation.network.AbilityPayload::register);
         NeoForge.EVENT_BUS.addListener(FormPayload::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(FormPayload::onStartTracking);
     }
 }
