@@ -22,7 +22,6 @@ public final class MobTransformationClient {
         NeoForge.EVENT_BUS.addListener(this::clientTick);
         NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::onSize);
         NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::beforePlayer);
-        NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::afterPlayer);
         NeoForge.EVENT_BUS.addListener(DisguiseClientEvents::renderFirstPersonArm);
     }
 
