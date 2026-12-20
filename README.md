@@ -26,3 +26,10 @@ The actual player-to-mob model replacement, mob-specific animation, accurate hit
 
 ## Build
 Pushes to `main` trigger the GitHub Actions build workflow. The JAR is uploaded as a workflow artifact if compilation succeeds.
+
+
+## Client-side disguise models (work in progress)
+
+The client renderer now registers nine separate geometric disguise meshes (zombie, skeleton, spider, wolf, cow, creeper, enderman, bat, and Warden) and switches the visible mesh when a form is selected. The player base model is hidden while the disguise is active. The meshes currently use Minecraft's built-in mob texture resources with a shared provisional UV layout; they are custom silhouettes, not yet pixel-perfect copies of each vanilla mob model, and do not yet reproduce each mob's complete animation rig. The selected form is currently tracked locally for rendering, so remote-player disguise synchronization is still pending.
+
+**Build status:** this rendering integration has not yet been confirmed by a successful Minecraft 26.2 build or in-game test. Do not treat the repository as a verified release until the GitHub Actions build passes and the models are tested in-game.
