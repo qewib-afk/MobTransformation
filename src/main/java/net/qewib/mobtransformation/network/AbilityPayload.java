@@ -30,10 +30,11 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
         if (!(context.player() instanceof ServerPlayer player) || !player.isAlive()) return;
         if (!(player.level() instanceof ServerLevel level)) return;
         String form = player.getPersistentData().getString("mobtransformation.form").orElse("");
+        if (!java.util.Arrays.asList(MobTransformation.FORMS).contains(form)) return;
         long now = level.getGameTime();
         long ready = player.getPersistentData().getLong("mobtransformation.ability_ready").orElse(0L);
         if (now < ready) return;
-        player.getPersistentData().putLong("mobtransformation.ability_ready", now + 100);
+        player.getPersistentData().putLong("mobtransformation.ability_ready", now + 60);
         switch (form) {
             case "creeper" -> {
                 level.explode(player, player.getX(), player.getY(), player.getZ(), 4.0F,
@@ -42,15 +43,31 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
             }
             case "warden" -> sonicBoom(player, level);
             case "enderman" -> {
-                double dx = (player.getRandom().nextDouble() - 0.5) * 24.0;
-                double dz = (player.getRandom().nextDouble() - 0.5) * 24.0;
-                player.randomTeleport(player.getX() + dx, player.getY(), player.getZ() + dz, true);
+                boolean moved = false;
+                for (int attempt = 0; attempt < 12 && !moved; attempt++) {
+                    double dx = (player.getRandom().nextDouble() - 0.5) * 24.0;
+                    double dz = (player.getRandom().nextDouble() - 0.5) * 24.0;
+                    moved = player.randomTeleport(player.getX() + dx, player.getY(), player.getZ() + dz, true);
+                }
+                if (!moved) player.getPersistentData().putLong("mobtransformation.ability_ready", now);
             }
-            case "wolf" -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.SPEED, 160, 1));
-            case "zombie" -> player.heal(5.0F);
-            case "bat" -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200, 0));
+            case "wolf" -> {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SPEED, 200, 1));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.JUMP_BOOST, 200, 0));
+            }
+            case "zombie" -> {
+                player.heal(6.0F);
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.RESISTANCE, 100, 0));
+            }
+            case "bat" -> {
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 300, 0));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SPEED, 160, 0));
+            }
             case "spider" -> {
                 for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
                     player.getBoundingBox().inflate(5), e -> e != player && e.isAlive() && player.hasLineOfSight(e))) {
