@@ -5,8 +5,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
@@ -78,33 +76,16 @@ public final class DisguiseClientEvents {
 
 
     public static void renderFirstPersonArm(RenderArmEvent<?> event) {
-        String form = ClientFormState.form(event.getAvatar().getId());
-        if (form.equals("human")) return;
-
-        // Never show the player's Steve/Alex arm while disguised.
-        event.setCanceled(true);
-
-        // Humanoid disguises can reuse the arm pose, but render with the mob skin.
-        String texturePath = switch (form) {
-            case "zombie" -> "zombie/zombie.png";
-            case "skeleton" -> "skeleton/skeleton.png";
-            case "creeper" -> "creeper/creeper.png";
-            case "enderman" -> "enderman/enderman.png";
-            case "warden" -> "warden/warden.png";
-            default -> null;
-        };
-        if (texturePath == null) return;
-
-        var texture = net.minecraft.resources.Identifier.fromNamespaceAndPath(
-            "minecraft", "textures/entity/" + texturePath);
-        event.getSubmitNodeCollector().submitModelPart(
-            event.getArmPart(), event.getPoseStack(), RenderTypes.entityCutout(texture),
-            event.getLightCoords(), OverlayTexture.NO_OVERLAY, null);
+        // Until a dedicated first-person model is available, suppress the Steve/Alex
+        // arm instead of drawing a wrongly mapped mob texture over it.
+        if (!ClientFormState.form(event.getAvatar().getId()).equals("human")) {
+            event.setCanceled(true);
+        }
     }
 
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
         PREVIOUS_VISIBILITY.clear();
-        if (ClientFormState.form(event.getEntity().getId()).equals("human")) return;
+        if (ClientFormState.form(event.getRenderState().id).equals("human")) return;
 
         for (ModelPart part : event.getRenderer().getModel().allParts()) {
             PREVIOUS_VISIBILITY.put(part, part.visible);
