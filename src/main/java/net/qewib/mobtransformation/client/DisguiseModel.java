@@ -80,6 +80,50 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
         p.addOrReplaceChild("wings",CubeListBuilder.create().texOffs(24,0).addBox(-12,-1,-1,24,1,8),PartPose.ZERO);
     }
 
+    @Override
+    public void setupAnim(AvatarRenderState state) {
+        super.setupAnim(state);
+        float walk = state.walkAnimationPos * 0.6662F;
+        float speed = Math.min(state.walkAnimationSpeed, 1.0F);
+        float headYaw = state.yRot * ((float)Math.PI / 180.0F);
+        float headPitch = state.xRot * ((float)Math.PI / 180.0F);
+
+        // Humanoid forms: head tracking and alternating arm/leg swing.
+        for (String name : new String[]{"zombie", "skeleton", "creeper", "enderman", "warden"}) {
+            ModelPart p = root.getChild(name);
+            p.getChild("head").yRot = headYaw;
+            p.getChild("head").xRot = headPitch;
+            p.getChild("left_arm").xRot = (float)Math.cos(walk + Math.PI) * 2.0F * speed * 0.5F;
+            p.getChild("right_arm").xRot = (float)Math.cos(walk) * 2.0F * speed * 0.5F;
+            p.getChild("left_leg").xRot = (float)Math.cos(walk) * 1.4F * speed;
+            p.getChild("right_leg").xRot = (float)Math.cos(walk + Math.PI) * 1.4F * speed;
+        }
+
+        // Four-legged gait for wolf and cow.
+        for (String name : new String[]{"wolf", "cow"}) {
+            ModelPart p = root.getChild(name);
+            p.getChild("head").yRot = headYaw;
+            p.getChild("head").xRot = headPitch;
+            p.getChild("leg0").xRot = (float)Math.cos(walk) * 1.4F * speed;
+            p.getChild("leg3").xRot = (float)Math.cos(walk) * 1.4F * speed;
+            p.getChild("leg1").xRot = (float)Math.cos(walk + Math.PI) * 1.4F * speed;
+            p.getChild("leg2").xRot = (float)Math.cos(walk + Math.PI) * 1.4F * speed;
+        }
+
+        ModelPart spider = root.getChild("spider");
+        spider.getChild("head").yRot = headYaw;
+        spider.getChild("head").xRot = headPitch;
+        for (int i=0;i<8;i++) {
+            ModelPart leg=spider.getChild("leg"+i);
+            leg.zRot=(float)Math.cos(state.ageInTicks*0.25F + i*0.8F)*0.16F*(i<4?1:-1);
+            leg.xRot=(float)Math.sin(state.ageInTicks*0.25F + i*0.8F)*0.12F;
+        }
+        ModelPart bat=root.getChild("bat");
+        bat.getChild("head").yRot=headYaw;
+        bat.getChild("head").xRot=headPitch;
+        bat.getChild("wings").zRot=(float)Math.sin(state.ageInTicks*0.8F)*0.45F;
+    }
+
     public void show(String form) {
         for(int i=0;i<NAMES.length;i++) forms[i].visible=NAMES[i].equals(form);
     }
