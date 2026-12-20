@@ -5,6 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.qewib.mobtransformation.MobTransformation;
 
 public record FormSyncPayload(int entityId, String form) implements CustomPacketPayload {
@@ -14,4 +15,7 @@ public record FormSyncPayload(int entityId, String form) implements CustomPacket
         StreamCodec.composite(ByteBufCodecs.VAR_INT, FormSyncPayload::entityId,
             ByteBufCodecs.STRING_UTF8, FormSyncPayload::form, FormSyncPayload::new);
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(TYPE, STREAM_CODEC);
+    }
 }
