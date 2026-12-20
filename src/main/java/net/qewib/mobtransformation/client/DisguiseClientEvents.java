@@ -1,50 +1,41 @@
 package net.qewib.mobtransformation.client;
 
-import net.minecraft.client.renderer.entity.AvatarRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.neoforged.neoforge.event.entity.EntityEvent;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
-import net.qewib.mobtransformation.network.FormSyncPayload;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
-import net.qewib.mobtransformation.MobTransformation;
+import net.qewib.mobtransformation.network.FormSyncPayload;
 
-@EventBusSubscriber(modid=MobTransformation.MOD_ID, value=Dist.CLIENT, bus=EventBusSubscriber.Bus.MOD)
 public final class DisguiseClientEvents {
     private DisguiseClientEvents() {}
-    @SubscribeEvent
+
     public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(FormSyncPayload.TYPE, (payload, context) -> {
             ClientFormState.set(payload.entityId(), payload.form());
-            var minecraft = net.minecraft.client.Minecraft.getInstance();
+            Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.level != null) {
                 var entity = minecraft.level.getEntity(payload.entityId());
                 if (entity != null) entity.refreshDimensions();
             }
         });
     }
-    @SubscribeEvent
+
     public static void registerModels(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.add(DisguiseModel.LAYER, DisguiseModel::createBodyLayer);
+        event.registerLayerDefinition(DisguiseModel.LAYER, DisguiseModel::createBodyLayer);
     }
-    @SubscribeEvent
+
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
-            AvatarRenderer<AbstractClientPlayer> renderer=event.getPlayerRenderer(skin);
-            if(renderer!=null) renderer.addLayer(new DisguiseLayer(renderer,event.getEntityModels()));
+            AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
+            if (renderer != null) renderer.addLayer(new DisguiseLayer(renderer, event.getEntityModels()));
         }
     }
-}
 
-@EventBusSubscriber(modid=MobTransformation.MOD_ID, value=Dist.CLIENT)
-final class DisguiseRenderEvents {
-    private DisguiseRenderEvents() {}
-    @SubscribeEvent
     public static void onSize(EntityEvent.Size event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
         String form = ClientFormState.form(player.getId());
@@ -68,11 +59,12 @@ final class DisguiseRenderEvents {
         }
         event.setNewSize(EntityDimensions.scalable(width, height).withEyeHeight(eye));
     }
-    @SubscribeEvent
+
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
-        if(!ClientFormState.form(event.getRenderState().id).equals("human")) event.getRenderer().getModel().allParts().forEach(part -> part.visible = false);
+        if (!ClientFormState.form(event.getRenderState().id).equals("human"))
+            event.getRenderer().getModel().allParts().forEach(part -> part.visible = false);
     }
-    @SubscribeEvent
+
     public static void afterPlayer(RenderPlayerEvent.Post<?> event) {
         event.getRenderer().getModel().allParts().forEach(part -> part.visible = true);
     }
