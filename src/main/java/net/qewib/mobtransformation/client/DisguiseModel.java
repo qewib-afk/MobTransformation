@@ -83,10 +83,14 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
     }
 
     public ModelPart firstPersonArm(boolean right) {
+        String armName = right ? "right_arm" : "left_arm";
+        if (form.equals("warden")) {
+            return root.createPartLookup().apply(armName);
+        }
         if (!form.equals("zombie") && !form.equals("skeleton") && !form.equals("enderman")) {
             return null;
         }
-        return root.getChild(right ? "right_arm" : "left_arm");
+        return root.getChild(armName);
     }
 
     private static void animateBat(ModelPart root, float age, float yaw, float pitch) {
