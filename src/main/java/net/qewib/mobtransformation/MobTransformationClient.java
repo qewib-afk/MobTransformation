@@ -28,7 +28,7 @@ public final class MobTransformationClient {
     private void clientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         while (ClientKeys.OPEN_MENU.consumeClick()) {
-            if (minecraft.player != null && minecraft.gui.screen == null)
+            if (minecraft.player != null && minecraft.gui.screen() == null)
                 minecraft.gui.setScreen(new FormSelectionScreen());
         }
         while (ClientKeys.RESET.consumeClick()) {
