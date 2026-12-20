@@ -1,23 +1,18 @@
 package net.qewib.mobtransformation.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.ModelPart;
-import java.util.IdentityHashMap;
-import java.util.Map;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.neoforged.neoforge.client.event.RenderArmEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.qewib.mobtransformation.network.FormSyncPayload;
 
 public final class DisguiseClientEvents {
-    private static final Map<ModelPart, Boolean> PREVIOUS_VISIBILITY = new IdentityHashMap<>();
-
     private DisguiseClientEvents() {}
 
     public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
@@ -31,7 +26,6 @@ public final class DisguiseClientEvents {
         });
     }
 
-
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
             AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
@@ -41,8 +35,6 @@ public final class DisguiseClientEvents {
 
     public static void onSize(EntityEvent.Size event) {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        // EntityEvent.Size fires from Entity's constructor before the entity receives
-        // a runtime ID. A client player can therefore throw here during world login.
         final int entityId;
         try {
             entityId = player.getId();
@@ -71,7 +63,6 @@ public final class DisguiseClientEvents {
         event.setNewSize(EntityDimensions.scalable(width, height).withEyeHeight(eye));
     }
 
-
     public static void renderFirstPersonArm(RenderArmEvent<?> event) {
         String form = ClientFormState.form(event.getAvatar().getId());
         if (form.equals("human")) return;
@@ -79,19 +70,9 @@ public final class DisguiseClientEvents {
     }
 
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
-        PREVIOUS_VISIBILITY.clear();
-        if (ClientFormState.form(event.getRenderState().id).equals("human")) return;
-
-        for (ModelPart part : event.getRenderer().getModel().allParts()) {
-            PREVIOUS_VISIBILITY.put(part, part.visible);
-            part.visible = false;
-        }
-    }
-
-    public static void afterPlayer(RenderPlayerEvent.Post<?> event) {
-        for (Map.Entry<ModelPart, Boolean> entry : PREVIOUS_VISIBILITY.entrySet()) {
-            entry.getKey().visible = entry.getValue();
-        }
-        PREVIOUS_VISIBILITY.clear();
+        String form = ClientFormState.form(event.getRenderState().id);
+        if (form.equals("human")) return;
+        if (DisguiseLayer.renderPlayer(event.getRenderState(), event.getPoseStack(),
+                event.getSubmitNodeCollector(), form)) event.setCanceled(true);
     }
 }
