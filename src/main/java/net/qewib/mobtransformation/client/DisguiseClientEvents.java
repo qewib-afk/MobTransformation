@@ -5,6 +5,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
@@ -71,6 +74,32 @@ public final class DisguiseClientEvents {
             eye = Math.min(eye, 1.27F);
         }
         event.setNewSize(EntityDimensions.scalable(width, height).withEyeHeight(eye));
+    }
+
+
+    public static void renderFirstPersonArm(RenderArmEvent<?> event) {
+        String form = ClientFormState.form(event.getAvatar().getId());
+        if (form.equals("human")) return;
+
+        // Never show the player's Steve/Alex arm while disguised.
+        event.setCanceled(true);
+
+        // Humanoid disguises can reuse the arm pose, but render with the mob skin.
+        String texturePath = switch (form) {
+            case "zombie" -> "zombie/zombie.png";
+            case "skeleton" -> "skeleton/skeleton.png";
+            case "creeper" -> "creeper/creeper.png";
+            case "enderman" -> "enderman/enderman.png";
+            case "warden" -> "warden/warden.png";
+            default -> null;
+        };
+        if (texturePath == null) return;
+
+        var texture = net.minecraft.resources.Identifier.fromNamespaceAndPath(
+            "minecraft", "textures/entity/" + texturePath);
+        event.getSubmitNodeCollector().submitModelPart(
+            event.getArmPart(), event.getPoseStack(), RenderTypes.entityCutout(texture),
+            event.getLightCoords(), OverlayTexture.NO_OVERLAY, null);
     }
 
     public static void beforePlayer(RenderPlayerEvent.Pre<?> event) {
