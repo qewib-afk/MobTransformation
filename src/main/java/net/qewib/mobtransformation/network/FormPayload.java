@@ -19,11 +19,11 @@ public record FormPayload(String form) implements CustomPacketPayload {
     public static final StreamCodec<RegistryFriendlyByteBuf, FormPayload> STREAM_CODEC =
         StreamCodec.composite(ByteBufCodecs.STRING_UTF8, FormPayload::form, FormPayload::new);
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, FormPayload::handle);
+        event.registrar("1")
+            .playToServer(TYPE, STREAM_CODEC, FormPayload::handle);
     }
 
     private static void handle(FormPayload payload, IPayloadContext context) {
@@ -36,8 +36,34 @@ public record FormPayload(String form) implements CustomPacketPayload {
     }
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity().level().isClientSide()) return;
-        // The server-authoritative form is stored for the appearance/ability systems.
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.level().isClientSide() || !player.isAlive()) return;
+        String form = player.getPersistentData().getString("mobtransformation.form");
+        if (form.isEmpty() || form.equals("human")) return;
+        long now = player.level().getGameTime();
+        switch (form) {
+            case "zombie" -> {
+                if (player.getHealth() < player.getMaxHealth() && now % 100 == 0) player.heal(1.0F);
+            }
+            case "skeleton" -> {
+                if (now % 40 == 0) player.getPersistentData().putBoolean("mobtransformation.bone_archer", true);
+            }
+            case "spider" -> {
+                if (player.horizontalCollision && player.isCrouching()) player.setDeltaMovement(
+                    player.getDeltaMovement().x, Math.max(player.getDeltaMovement().y, 0.18), player.getDeltaMovement().z);
+            }
+            case "wolf" -> {
+                if (player.isSprinting() && now % 20 == 0) player.setSprinting(true);
+            }
+            case "bat" -> {
+                if (!player.onGround() && !player.getAbilities().flying) {
+                    player.setDeltaMovement(player.getDeltaMovement().x,
+                        Math.max(player.getDeltaMovement().y, -0.08), player.getDeltaMovement().z);
+                }
+            }
+            case "creeper", "cow", "enderman", "warden" -> { }
+            default -> { }
+        }
     }
 
     public static void send(String form) {
