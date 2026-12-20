@@ -9,6 +9,13 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
  * UV layout and avoids stretching one mob's texture over another model.
  */
 public final class DisguiseModel extends EntityModel<AvatarRenderState> {
+    private static final String[] SPIDER_LEGS = {
+        "right_hind_leg", "left_hind_leg",
+        "right_middle_hind_leg", "left_middle_hind_leg",
+        "right_middle_front_leg", "left_middle_front_leg",
+        "right_front_leg", "left_front_leg"
+    };
+
     private final String form;
 
     public DisguiseModel(ModelPart root, String form) {
@@ -18,7 +25,7 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
 
     @Override
     public void setupAnim(AvatarRenderState state) {
-        root.getAllParts().forEach(ModelPart::resetPose);
+        resetPose();
         float walk = state.walkAnimationPos * 0.6662F;
         float speed = Math.min(state.walkAnimationSpeed, 1.0F);
         float headYaw = state.yRot * ((float) Math.PI / 180.0F);
@@ -30,7 +37,7 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
             case "spider" -> animateSpider(root, state.ageInTicks);
             case "wolf", "cow" -> animateQuadruped(root, walk, speed, headYaw, headPitch, form.equals("wolf"));
             case "bat" -> animateBat(root, state.ageInTicks, headYaw, headPitch);
-            case "warden" -> animateWarden(root, walk, speed, headYaw, headPitch, state.ageInTicks);
+            case "warden" -> { /* Warden's animated overlays are rendered by vanilla as separate layers. */ }
             default -> { }
         }
     }
@@ -66,14 +73,8 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
 
     private static void animateSpider(ModelPart root, float age) {
         float swing = age * 0.25F;
-        String[] legs = {
-            "right_hind_leg", "left_hind_leg",
-            "right_middle_hind_leg", "left_middle_hind_leg",
-            "right_middle_front_leg", "left_middle_front_leg",
-            "right_front_leg", "left_front_leg"
-        };
-        for (int i = 0; i < legs.length; i++) {
-            ModelPart leg = root.getChild(legs[i]);
+        for (int i = 0; i < SPIDER_LEGS.length; i++) {
+            ModelPart leg = root.getChild(SPIDER_LEGS[i]);
             float side = (i & 1) == 0 ? 1.0F : -1.0F;
             leg.zRot = side * ((float) Math.PI / 4.0F
                 + (float) Math.cos(swing + i * 0.8F) * 0.12F);
@@ -91,16 +92,4 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
         root.getChild("left_wing_tip").zRot = -flap * 0.5F;
     }
 
-    private static void animateWarden(ModelPart root, float walk, float speed, float yaw, float pitch, float age) {
-        ModelPart bone = root.getChild("bone");
-        ModelPart head = bone.getChild("head");
-        head.yRot = yaw;
-        head.xRot = pitch + (float) Math.sin(age * 0.08F) * 0.025F;
-        bone.getChild("right_arm").xRot = (float) Math.cos(walk) * 0.65F * speed;
-        bone.getChild("left_arm").xRot = (float) Math.cos(walk + Math.PI) * 0.65F * speed;
-        bone.getChild("right_leg").xRot = (float) Math.cos(walk + Math.PI) * 0.8F * speed;
-        bone.getChild("left_leg").xRot = (float) Math.cos(walk) * 0.8F * speed;
-        bone.getChild("right_tendril").zRot = (float) Math.sin(age * 0.12F) * 0.12F;
-        bone.getChild("left_tendril").zRot = (float) Math.sin(age * 0.12F + Math.PI) * 0.12F;
-    }
 }
