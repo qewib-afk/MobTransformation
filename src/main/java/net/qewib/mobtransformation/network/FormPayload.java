@@ -80,6 +80,15 @@ public record FormPayload(String form) implements CustomPacketPayload {
         switch (form) {
             case "zombie" -> {
                 if (player.getHealth() < player.getMaxHealth() && now % 100 == 0) player.heal(1.0F);
+                // Vanilla zombie daylight burning, including rain/water and helmet protection.
+                if (player.level().isDay() && player.level().canSeeSky(player.blockPosition())
+                    && player.level().getMaxLocalRawBrightness(player.blockPosition()) > 11
+                    && !player.isInWaterRainOrBubble()
+                    && player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()
+                    && player.getRandom().nextInt(30) == 0) {
+                    player.setSecondsOnFire(8);
+                }
+                MobBehaviorEvents.tickZombieRelations(player);
             }
             case "spider" -> {
                 if (player.horizontalCollision && player.isCrouching()) player.setDeltaMovement(
