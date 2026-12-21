@@ -83,10 +83,10 @@ public record FormPayload(String form) implements CustomPacketPayload {
                 // Vanilla zombie daylight burning, including rain/water and helmet protection.
                 if (player.level().isBrightOutside() && player.level().canSeeSky(player.blockPosition())
                     && player.level().getMaxLocalRawBrightness(player.blockPosition()) > 11
-                    && !player.isInWaterRainOrBubble()
+                    && !player.isInWater() && !player.level().isRainingAt(player.blockPosition())
                     && player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()
                     && player.getRandom().nextInt(30) == 0) {
-                    player.setSecondsOnFire(8);
+                    player.setRemainingFireTicks(160);
                 }
                 MobBehaviorEvents.tickZombieRelations(player);
             }
