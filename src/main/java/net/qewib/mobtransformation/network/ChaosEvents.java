@@ -485,7 +485,7 @@ public final class ChaosEvents {
             case 46 -> paintSurface(l,p,Blocks.RED_SAND,Blocks.RED_SANDSTONE,15);
             case 47 -> paintSurface(l,p,Blocks.MYCELIUM,Blocks.PODZOL,15);
             case 48 -> paintSurface(l,p,Blocks.QUARTZ_BLOCK,Blocks.NETHERRACK,12);
-            case 49 -> paintSurface(l,p,Blocks.CUT_COPPER,Blocks.RAW_COPPER_BLOCK,12);
+            case 49 -> paintSurface(l,p,Blocks.RAW_COPPER_BLOCK,Blocks.STONE,12);
             case 50 -> paintSurface(l,p,Blocks.IRON_BLOCK,Blocks.RAW_IRON_BLOCK,10);
             case 51 -> paintSurface(l,p,Blocks.EMERALD_BLOCK,Blocks.EMERALD_ORE,9);
             case 52 -> paintSurface(l,p,Blocks.LAPIS_BLOCK,Blocks.LAPIS_ORE,10);
@@ -514,8 +514,8 @@ public final class ChaosEvents {
             case 75 -> paintSurface(l,p,Blocks.MANGROVE_ROOTS,Blocks.MUD,12);
             case 76 -> paintSurface(l,p,Blocks.BAMBOO_BLOCK,Blocks.BAMBOO_MOSAIC,12);
             case 77 -> paintSurface(l,p,Blocks.OAK_PLANKS,Blocks.SPRUCE_PLANKS,13);
-            case 78 -> paintSurface(l,p,Blocks.WHITE_WOOL,Blocks.LIGHT_GRAY_WOOL,13);
-            case 79 -> paintSurface(l,p,Blocks.BLACK_WOOL,Blocks.GRAY_WOOL,13);
+            case 78 -> paintSurface(l,p,Blocks.SNOW_BLOCK,Blocks.PACKED_ICE,13);
+            case 79 -> paintSurface(l,p,Blocks.BLACKSTONE,Blocks.BASALT,13);
             case 80 -> paintSurface(l,p,Blocks.BLUE_ICE,Blocks.PACKED_ICE,14);
             case 81 -> paintSurface(l,p,Blocks.MAGMA_BLOCK,Blocks.BASALT,12);
             case 82 -> paintSurface(l,p,Blocks.OBSIDIAN,Blocks.CRYING_OBSIDIAN,10);
