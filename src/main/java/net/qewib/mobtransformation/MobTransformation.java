@@ -20,5 +20,6 @@ public final class MobTransformation {
         NeoForge.EVENT_BUS.addListener(FormPayload::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(FormPayload::onEntitySize);
         NeoForge.EVENT_BUS.addListener(FormPayload::onStartTracking);
+        NeoForge.EVENT_BUS.addListener(net.qewib.mobtransformation.network.MobBehaviorEvents::onLivingChangeTarget);
     }
 }
