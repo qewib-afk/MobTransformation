@@ -32,7 +32,8 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
         float headPitch = state.xRot * ((float) Math.PI / 180.0F);
 
         switch (form) {
-            case "zombie", "skeleton", "enderman" -> animateHumanoid(root, walk, speed, headYaw, headPitch);
+            case "zombie" -> animateZombie(root, walk, speed, headYaw, headPitch);
+            case "skeleton", "enderman" -> animateHumanoid(root, walk, speed, headYaw, headPitch);
             case "creeper" -> animateCreeper(root, walk, speed, headYaw, headPitch);
             case "spider" -> animateSpider(root, state.ageInTicks);
             case "wolf", "cow" -> animateQuadruped(root, walk, speed, headYaw, headPitch, form.equals("wolf"));
@@ -40,6 +41,20 @@ public final class DisguiseModel extends EntityModel<AvatarRenderState> {
             case "warden" -> { /* Warden's animated overlays are rendered by vanilla as separate layers. */ }
             default -> { }
         }
+    }
+
+    private static void animateZombie(ModelPart root, float walk, float speed, float yaw, float pitch) {
+        ModelPart head = root.getChild("head");
+        head.yRot = yaw;
+        head.xRot = pitch;
+        // Match the vanilla zombie's characteristic forward-raised arms.
+        float swing = (float) Math.cos(walk * 0.5F) * 0.08F * speed;
+        root.getChild("right_arm").xRot = -1.45F + swing;
+        root.getChild("left_arm").xRot = -1.45F - swing;
+        root.getChild("right_arm").yRot = 0.08F;
+        root.getChild("left_arm").yRot = -0.08F;
+        root.getChild("right_leg").xRot = (float) Math.cos(walk + Math.PI) * 1.4F * speed;
+        root.getChild("left_leg").xRot = (float) Math.cos(walk) * 1.4F * speed;
     }
 
     private static void animateHumanoid(ModelPart root, float walk, float speed, float yaw, float pitch) {
