@@ -49,7 +49,7 @@ public record AbilityPayload(String prank) implements CustomPacketPayload {
         long now = level.getGameTime();
         long ready = player.getPersistentData().getLong("mobtransformation.prank_ready").orElse(0L);
         if (now < ready) {
-            player.displayClientMessage(Component.literal("§cПриколы на перезарядке!"), true);
+            message(player, "§cПриколы на перезарядке!");
             return;
         }
         player.getPersistentData().putLong("mobtransformation.prank_ready", now + 40);
@@ -148,7 +148,7 @@ public record AbilityPayload(String prank) implements CustomPacketPayload {
     }
 
     private static void message(ServerPlayer player, String text) {
-        player.displayClientMessage(Component.literal(text), true);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSystemChatPacket(Component.literal(text), true));
     }
 
     public static void send(String prank) {
