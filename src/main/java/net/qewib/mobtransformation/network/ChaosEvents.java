@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * Persistent world chaos. Each event edits saved blocks or permanently adds entities.
- * Events are server-side and occur every 6,000 game ticks (about three minutes).
+ * Events are server-side and occur every 3,600 game ticks (about three minutes).
  */
 public final class ChaosEvents {
     private static final long EVENT_INTERVAL = 3_600L;
