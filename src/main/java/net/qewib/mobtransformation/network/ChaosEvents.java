@@ -10,13 +10,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -40,7 +38,7 @@ public final class ChaosEvents {
         long gameTime = level.getGameTime();
         if (gameTime == 0L || gameTime % EVENT_INTERVAL != 0L) return;
 
-        int eventId = level.random.nextInt(EVENT_COUNT);
+        int eventId = level.getRandom().nextInt(EVENT_COUNT);
         runEvent(level, eventId);
     }
 
@@ -121,7 +119,7 @@ public final class ChaosEvents {
     private static void nuclearSurprise(ServerLevel level, ServerPlayer player) {
         double x = player.getX(), y = player.getY() + 1.0, z = player.getZ();
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.FLASH, x, y + 2, z, 2, 1, 1, 1, 0);
+        level.sendParticles(ParticleTypes.EXPLOSION, x, y + 2, z, 12, 1, 1, 1, 0.1);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 180, 7, 3, 7, 0.08);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 120, 5, 2, 5, 0.06);
         effect(player, MobEffects.BLINDNESS, 100, 0);
@@ -132,19 +130,19 @@ public final class ChaosEvents {
     }
 
     private static void chickenParty(ServerLevel level, ServerPlayer player) {
-        spawn(level, player, EntityType.CHICKEN, 24, 9);
+        spawn(level, player, "chicken", 24, 9);
         burst(level, player, ParticleTypes.POOF, 30);
         message(player, "§eКУРИНАЯ ВЕЧЕРИНКА! §fКуда ни глянь — одни куры.");
     }
 
     private static void zombieInvasion(ServerLevel level, ServerPlayer player) {
-        spawn(level, player, EntityType.ZOMBIE, 10, 14);
+        spawn(level, player, "zombie", 10, 14);
         message(player, "§2ЗОМБИ-АПОКАЛИПСИС! §fОни пришли без приглашения.");
     }
 
     private static void randomTeleport(ServerLevel level, ServerPlayer player) {
-        boolean moved = player.randomTeleport(player.getX() + (level.random.nextDouble() - .5) * 36,
-            player.getY(), player.getZ() + (level.random.nextDouble() - .5) * 36, true);
+        boolean moved = player.randomTeleport(player.getX() + (level.getRandom().nextDouble() - .5) * 36,
+            player.getY(), player.getZ() + (level.getRandom().nextDouble() - .5) * 36, true);
         if (moved) {
             burst(level, player, ParticleTypes.PORTAL, 45);
             message(player, "§5ТЕЛЕПОРТ-РУЛЕТКА! §fТы уже не там, где был.");
@@ -153,7 +151,7 @@ public final class ChaosEvents {
 
     private static void sandWorld(ServerLevel level, ServerPlayer player) {
         replaceSurface(level, player, Blocks.SAND.defaultBlockState(), 7);
-        burst(level, player, ParticleTypes.FALLING_DUST, 60);
+        burst(level, player, ParticleTypes.CLOUD, 60);
         message(player, "§6ПУСТЫНЯ! §fЗемля вокруг превратилась в песок.");
     }
 
@@ -189,19 +187,19 @@ public final class ChaosEvents {
     }
 
     private static void nightFalls(ServerLevel level, ServerPlayer player) {
-        level.setDayTime(18_000L);
-        effect(player, MobEffects.NIGHT_VISION, 360, 0);
-        message(player, "§8ВНЕЗАПНАЯ НОЧЬ! §fКто выключил солнце?");
+        effect(player, MobEffects.DARKNESS, 240, 0);
+        effect(player, MobEffects.BLINDNESS, 60, 0);
+        message(player, "§8ВНЕЗАПНАЯ ТЬМА! §fКто выключил солнце?");
     }
 
     private static void sunrise(ServerLevel level, ServerPlayer player) {
-        level.setDayTime(1_000L);
+        effect(player, MobEffects.NIGHT_VISION, 360, 0);
         burst(level, player, ParticleTypes.END_ROD, 35);
-        message(player, "§eВЕЧНОЕ УТРО! §fСолнце вернулось раньше будильника.");
+        message(player, "§eЛОЖНЫЙ РАССВЕТ! §fВсё внезапно засветилось.");
     }
 
     private static void storm(ServerLevel level) {
-        level.setWeatherParameters(0, 7_000, true, true);
+        level.getServer().setWeatherParameters(0, 7_000, true, true);
         for (ServerPlayer player : level.players()) message(player, "§9СУПЕРШТОРМ! §fГром и молнии на горизонте.");
     }
 
@@ -214,7 +212,7 @@ public final class ChaosEvents {
     }
 
     private static void spiderSwarm(ServerLevel level, ServerPlayer player) {
-        spawn(level, player, EntityType.SPIDER, 14, 12);
+        spawn(level, player, "spider", 14, 12);
         message(player, "§4ПАУЧИЙ ДЕСАНТ! §fСмотри под ноги и над головой.");
     }
 
@@ -255,18 +253,18 @@ public final class ChaosEvents {
     }
 
     private static void sheepRain(ServerLevel level, ServerPlayer player) {
-        spawn(level, player, EntityType.SHEEP, 18, 10);
+        spawn(level, player, "sheep", 18, 10);
         burst(level, player, ParticleTypes.CLOUD, 40);
         message(player, "§fОВЕЧИЙ ДОЖДЬ! §fБееее!");
     }
 
     private static void creeperVisitors(ServerLevel level, ServerPlayer player) {
-        spawn(level, player, EntityType.CREEPER, 5, 16);
+        spawn(level, player, "creeper", 5, 16);
         message(player, "§2ТИХО... §fСлишком тихо. Кажется, рядом криперы.");
     }
 
     private static void skeletonSquad(ServerLevel level, ServerPlayer player) {
-        spawn(level, player, EntityType.SKELETON, 8, 14);
+        spawn(level, player, "skeleton", 8, 14);
         message(player, "§7СКЕЛЕТНЫЙ ОТРЯД! §fОни явно пришли на тренировку.");
     }
 
@@ -334,17 +332,20 @@ public final class ChaosEvents {
         }
     }
 
-    private static void spawn(ServerLevel level, ServerPlayer player, EntityType<? extends Mob> type,
+    private static void spawn(ServerLevel level, ServerPlayer player, String entityId,
                               int count, int radius) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(
+            Identifier.fromNamespaceAndPath("minecraft", entityId));
+        if (type == null) return;
         for (int i = 0; i < count; i++) {
-            double x = player.getX() + (level.random.nextDouble() - .5) * radius * 2;
-            double z = player.getZ() + (level.random.nextDouble() - .5) * radius * 2;
+            double x = player.getX() + (level.getRandom().nextDouble() - .5) * radius * 2;
+            double z = player.getZ() + (level.getRandom().nextDouble() - .5) * radius * 2;
             BlockPos pos = BlockPos.containing(x, player.getY(), z);
             int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 pos.getX(), pos.getZ());
-            Mob mob = type.create(level);
-            if (mob != null) {
-                mob.moveTo(x, y, z, level.random.nextFloat() * 360.0F, 0);
+            Entity entity = type.create(level, EntitySpawnReason.EVENT);
+            if (entity instanceof Mob mob) {
+                mob.snapTo(x, y, z, level.getRandom().nextFloat() * 360.0F, 0.0F);
                 level.addFreshEntity(mob);
             }
         }
