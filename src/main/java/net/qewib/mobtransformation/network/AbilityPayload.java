@@ -1,24 +1,34 @@
 package net.qewib.mobtransformation.network;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.qewib.mobtransformation.MobTransformation;
 
-public record AbilityPayload(boolean activate) implements CustomPacketPayload {
+import java.util.List;
+
+public record AbilityPayload(String prank) implements CustomPacketPayload {
     public static final Type<AbilityPayload> TYPE = new Type<>(
-        Identifier.fromNamespaceAndPath(MobTransformation.MOD_ID, "use_ability"));
+        Identifier.fromNamespaceAndPath(MobTransformation.MOD_ID, "prank"));
     public static final StreamCodec<RegistryFriendlyByteBuf, AbilityPayload> STREAM_CODEC =
-        StreamCodec.unit(new AbilityPayload(true));
+        StreamCodec.composite(ByteBufCodecs.STRING_UTF8, AbilityPayload::prank, AbilityPayload::new);
+    private static final List<String> PRANKS = List.of(
+        "confetti", "boing", "float", "fake_boom", "zoom",
+        "ghost", "disco", "slime", "villager", "oops"
+    );
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
@@ -29,117 +39,119 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
     private static void handle(AbilityPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || !player.isAlive()) return;
         if (!(player.level() instanceof ServerLevel level)) return;
-        String form = player.getPersistentData().getString("mobtransformation.form").orElse("");
-        if (!java.util.Arrays.asList(MobTransformation.FORMS).contains(form)) return;
+
+        String selected = payload.prank();
+        if ("random".equals(selected)) {
+            selected = PRANKS.get(player.getRandom().nextInt(PRANKS.size()));
+        }
+        if (!PRANKS.contains(selected)) return;
+
         long now = level.getGameTime();
-        long ready = player.getPersistentData().getLong("mobtransformation.ability_ready").orElse(0L);
-        if (now < ready) return;
-        player.getPersistentData().putLong("mobtransformation.ability_ready", now + 60);
-        playFormSound(player, form);
-        switch (form) {
-            case "creeper" -> {
-                level.explode(player, player.getX(), player.getY(), player.getZ(), 4.0F,
-                    net.minecraft.world.level.Level.ExplosionInteraction.NONE);
-                player.hurt(player.damageSources().generic(), 6.0F);
+        long ready = player.getPersistentData().getLong("mobtransformation.prank_ready").orElse(0L);
+        if (now < ready) {
+            player.displayClientMessage(Component.literal("§cПриколы на перезарядке!"), true);
+            return;
+        }
+        player.getPersistentData().putLong("mobtransformation.prank_ready", now + 40);
+        playPrank(player, level, selected);
+    }
+
+    private static void playPrank(ServerPlayer player, ServerLevel level, String prank) {
+        switch (prank) {
+            case "confetti" -> {
+                burst(level, player, ParticleTypes.FIREWORK, 48);
+                burst(level, player, ParticleTypes.HAPPY_VILLAGER, 24);
+                sound(player, "entity.player.levelup", 0.8F, 1.4F);
+                message(player, "§eПРАЗДНИК! Даже крипер не ожидал.");
             }
-            case "warden" -> sonicBoom(player, level);
-            case "enderman" -> {
-                boolean moved = false;
-                for (int attempt = 0; attempt < 12 && !moved; attempt++) {
-                    double dx = (player.getRandom().nextDouble() - 0.5) * 24.0;
-                    double dz = (player.getRandom().nextDouble() - 0.5) * 24.0;
-                    moved = player.randomTeleport(player.getX() + dx, player.getY(), player.getZ() + dz, true);
+            case "boing" -> {
+                player.setDeltaMovement(player.getDeltaMovement().x, 1.05, player.getDeltaMovement().z);
+                player.hurtMarked = true;
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0));
+                burst(level, player, ParticleTypes.CLOUD, 18);
+                sound(player, "entity.slime.jump", 1.0F, 0.7F);
+                message(player, "§aБОООИНГ!");
+            }
+            case "float" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 70, 0));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 180, 0));
+                burst(level, player, ParticleTypes.END_ROD, 28);
+                sound(player, "entity.allay.ambient_with_item", 0.8F, 1.2F);
+                message(player, "§bГравитация сегодня не работает.");
+            }
+            case "fake_boom" -> {
+                level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.8,
+                    player.getZ(), 1, 0, 0, 0, 0);
+                burst(level, player, ParticleTypes.SMOKE, 32);
+                sound(player, "entity.creeper.primed", 1.0F, 0.8F);
+                message(player, "§cБУМ! Шутка. Блоки целы.");
+            }
+            case "zoom" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 240, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 240, 1));
+                burst(level, player, ParticleTypes.CRIT, 20);
+                sound(player, "entity.firework_rocket.launch", 0.8F, 1.5F);
+                message(player, "§6РЕЖИМ СОНИКА АКТИВИРОВАН.");
+            }
+            case "ghost" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 160, 0));
+                burst(level, player, ParticleTypes.SOUL, 24);
+                sound(player, "entity.enderman.teleport", 0.8F, 1.6F);
+                message(player, "§7Бу! Где я? А, точно, невидимый.");
+            }
+            case "disco" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 180, 0));
+                burst(level, player, ParticleTypes.NOTE, 36);
+                burst(level, player, ParticleTypes.WAX_ON, 18);
+                sound(player, "block.note_block.pling", 1.0F, 1.8F);
+                message(player, "§dТАНЦУЙ, ПОКА НЕ УПАЛ!");
+            }
+            case "slime" -> {
+                player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 300, 3));
+                player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 300, 0));
+                burst(level, player, ParticleTypes.ITEM_SLIME, 30);
+                sound(player, "entity.slime.squish", 1.0F, 1.0F);
+                message(player, "§2Ты официально желе.");
+            }
+            case "villager" -> {
+                sound(player, "entity.villager.no", 1.0F, 0.8F + player.getRandom().nextFloat() * 0.5F);
+                burst(level, player, ParticleTypes.ANGRY_VILLAGER, 12);
+                message(player, "§fХРММММММ. Сделка отменена.");
+            }
+            case "oops" -> {
+                double dx = (player.getRandom().nextDouble() - 0.5) * 10.0;
+                double dz = (player.getRandom().nextDouble() - 0.5) * 10.0;
+                boolean moved = player.randomTeleport(player.getX() + dx, player.getY(), player.getZ() + dz, true);
+                if (moved) {
+                    burst(level, player, ParticleTypes.PORTAL, 24);
+                    sound(player, "entity.enderman.teleport", 1.0F, 1.0F);
+                    message(player, "§5Ой. Кажется, координаты перепутались.");
+                } else {
+                    message(player, "§5Телепорт не нашёл безопасное место. В этот раз повезло.");
                 }
-                if (!moved) player.getPersistentData().putLong("mobtransformation.ability_ready", now);
             }
-            case "wolf" -> {
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.minecraft.world.effect.MobEffects.SPEED, 200, 1));
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.minecraft.world.effect.MobEffects.JUMP_BOOST, 200, 0));
-            }
-            case "zombie" -> {
-                player.heal(6.0F);
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.minecraft.world.effect.MobEffects.RESISTANCE, 100, 0));
-            }
-            case "bat" -> {
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 300, 0));
-                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                    net.minecraft.world.effect.MobEffects.SPEED, 160, 0));
-            }
-            case "spider" -> {
-                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-                    player.getBoundingBox().inflate(5), e -> e != player && e.isAlive() && player.hasLineOfSight(e))) {
-                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        net.minecraft.world.effect.MobEffects.SLOWNESS, 80, 2));
-                }
-            }
-            case "cow" -> {
-                player.getFoodData().eat(6, 0.6F);
-                player.heal(2.0F);
-            }
-            case "skeleton" -> {
-                Vec3 look = player.getLookAngle();
-                Vec3 start = player.getEyePosition();
-                Vec3 end = start.add(look.scale(18));
-                for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(start, end).inflate(1.2), e -> e != player && e.isAlive())) {
-                    Vec3 to = target.getBoundingBox().getCenter().subtract(start);
-                    double along = to.dot(look);
-                    if (along > 0 && along < 18 && to.subtract(look.scale(along)).length() < 1.0) {
-                        target.hurt(player.damageSources().playerAttack(player), 6.0F);
-                        break;
-                    }
-                }
-            }
-            default -> { }
         }
     }
 
-    private static void playFormSound(ServerPlayer player, String form) {
-        net.minecraft.sounds.SoundEvent sound = switch (form) {
-            case "zombie" -> net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT;
-            case "skeleton" -> net.minecraft.sounds.SoundEvents.SKELETON_SHOOT;
-            case "spider" -> net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT;
-            case "wolf" -> net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
-                Identifier.fromNamespaceAndPath("minecraft", "entity.wolf.growl"));
-            case "cow" -> net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
-                Identifier.fromNamespaceAndPath("minecraft", "entity.cow.ambient"));
-            case "creeper" -> net.minecraft.sounds.SoundEvents.CREEPER_PRIMED;
-            case "enderman" -> net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT;
-            case "bat" -> net.minecraft.sounds.SoundEvents.BAT_TAKEOFF;
-            case "warden" -> net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM;
-            default -> null;
-        };
+    private static void burst(ServerLevel level, ServerPlayer player,
+                              net.minecraft.core.particles.ParticleOptions particle, int count) {
+        level.sendParticles(particle, player.getX(), player.getY() + 0.9, player.getZ(),
+            count, 0.55, 0.65, 0.55, 0.08);
+    }
+
+    private static void sound(ServerPlayer player, String id, float volume, float pitch) {
+        var sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
+            Identifier.fromNamespaceAndPath("minecraft", id));
         if (sound != null) {
-            float pitch = 0.9F + player.getRandom().nextFloat() * 0.2F;
-            player.level().playSound(null, player.blockPosition(), sound,
-                net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, pitch);
+            player.level().playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, volume, pitch);
         }
     }
 
-    private static void sonicBoom(ServerPlayer player, ServerLevel level) {
-        Vec3 start = player.getEyePosition();
-        Vec3 direction = player.getLookAngle().normalize();
-        Vec3 end = start.add(direction.scale(18.0));
-        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM,
-            net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
-        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SONIC_BOOM,
-            end.x, end.y, end.z, 1, 0, 0, 0, 0);
-        AABB search = new AABB(start, end).inflate(1.5);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, search,
-            e -> e != player && e.isAlive())) {
-            Vec3 offset = target.getBoundingBox().getCenter().subtract(start);
-            double distance = offset.dot(direction);
-            if (distance < 0 || distance > 18) continue;
-            if (offset.subtract(direction.scale(distance)).length() > 1.35) continue;
-            target.hurt(player.damageSources().sonicBoom(player), 10.0F);
-        }
+    private static void message(ServerPlayer player, String text) {
+        player.displayClientMessage(Component.literal(text), true);
     }
 
-    public static void send() {
-        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilityPayload(true));
+    public static void send(String prank) {
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new AbilityPayload(prank));
     }
 }
