@@ -103,8 +103,10 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
             case "zombie" -> net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT;
             case "skeleton" -> net.minecraft.sounds.SoundEvents.SKELETON_SHOOT;
             case "spider" -> net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT;
-            case "wolf" -> net.minecraft.sounds.SoundEvents.WOLF_GROWL;
-            case "cow" -> net.minecraft.sounds.SoundEvents.COW_AMBIENT;
+            case "wolf" -> net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
+                Identifier.fromNamespaceAndPath("minecraft", "entity.wolf.growl"));
+            case "cow" -> net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
+                Identifier.fromNamespaceAndPath("minecraft", "entity.cow.ambient"));
             case "creeper" -> net.minecraft.sounds.SoundEvents.CREEPER_PRIMED;
             case "enderman" -> net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT;
             case "bat" -> net.minecraft.sounds.SoundEvents.BAT_TAKEOFF;
