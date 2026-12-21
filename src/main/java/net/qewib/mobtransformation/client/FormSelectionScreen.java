@@ -9,7 +9,7 @@ public final class FormSelectionScreen extends Screen {
     private static final String[][] PRANKS = {
         {"confetti", "§eКонфетти-бомба"},
         {"boing", "§aПружинка"},
-        {"float", "§bПолет фантазии"},
+        {"float", "§bПолёт фантазии"},
         {"fake_boom", "§cФальшивый ТНТ"},
         {"zoom", "§6Турбо-режим"},
         {"ghost", "§7Призрак"},
@@ -46,12 +46,5 @@ public final class FormSelectionScreen extends Screen {
     }
 
     @Override
-    public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 14, 0xFFFF55);
-        graphics.drawCenteredString(font, Component.literal("Выбирай прикол. Мир не пострадает."), width / 2, 25, 0xFFFFFF);
-        super.render(graphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override public boolean isPauseScreen() { return false; }
+    public boolean isPauseScreen() { return false; }
 }
