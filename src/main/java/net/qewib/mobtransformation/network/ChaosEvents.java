@@ -21,11 +21,11 @@ import java.util.List;
 
 /**
  * Persistent world chaos. Each event edits saved blocks or permanently adds entities.
- * Events are server-side and occur every 6,000 game ticks (about five minutes).
+ * Events are server-side and occur every 6,000 game ticks (about three minutes).
  */
 public final class ChaosEvents {
-    private static final long EVENT_INTERVAL = 6_000L;
-    private static final int EVENT_COUNT = 36;
+    private static final long EVENT_INTERVAL = 3_600L;
+    private static final int EVENT_COUNT = 100;
 
     private ChaosEvents() {}
 
@@ -77,6 +77,70 @@ public final class ChaosEvents {
                 case 33 -> goldMine(level, player);
                 case 34 -> corruptedForest(level, player);
                 case 35 -> randomTerraform(level, player);
+                case 36 -> additionalEvent(level, player, 36);
+                case 37 -> additionalEvent(level, player, 37);
+                case 38 -> additionalEvent(level, player, 38);
+                case 39 -> additionalEvent(level, player, 39);
+                case 40 -> additionalEvent(level, player, 40);
+                case 41 -> additionalEvent(level, player, 41);
+                case 42 -> additionalEvent(level, player, 42);
+                case 43 -> additionalEvent(level, player, 43);
+                case 44 -> additionalEvent(level, player, 44);
+                case 45 -> additionalEvent(level, player, 45);
+                case 46 -> additionalEvent(level, player, 46);
+                case 47 -> additionalEvent(level, player, 47);
+                case 48 -> additionalEvent(level, player, 48);
+                case 49 -> additionalEvent(level, player, 49);
+                case 50 -> additionalEvent(level, player, 50);
+                case 51 -> additionalEvent(level, player, 51);
+                case 52 -> additionalEvent(level, player, 52);
+                case 53 -> additionalEvent(level, player, 53);
+                case 54 -> additionalEvent(level, player, 54);
+                case 55 -> additionalEvent(level, player, 55);
+                case 56 -> additionalEvent(level, player, 56);
+                case 57 -> additionalEvent(level, player, 57);
+                case 58 -> additionalEvent(level, player, 58);
+                case 59 -> additionalEvent(level, player, 59);
+                case 60 -> additionalEvent(level, player, 60);
+                case 61 -> additionalEvent(level, player, 61);
+                case 62 -> additionalEvent(level, player, 62);
+                case 63 -> additionalEvent(level, player, 63);
+                case 64 -> additionalEvent(level, player, 64);
+                case 65 -> additionalEvent(level, player, 65);
+                case 66 -> additionalEvent(level, player, 66);
+                case 67 -> additionalEvent(level, player, 67);
+                case 68 -> additionalEvent(level, player, 68);
+                case 69 -> additionalEvent(level, player, 69);
+                case 70 -> additionalEvent(level, player, 70);
+                case 71 -> additionalEvent(level, player, 71);
+                case 72 -> additionalEvent(level, player, 72);
+                case 73 -> additionalEvent(level, player, 73);
+                case 74 -> additionalEvent(level, player, 74);
+                case 75 -> additionalEvent(level, player, 75);
+                case 76 -> additionalEvent(level, player, 76);
+                case 77 -> additionalEvent(level, player, 77);
+                case 78 -> additionalEvent(level, player, 78);
+                case 79 -> additionalEvent(level, player, 79);
+                case 80 -> additionalEvent(level, player, 80);
+                case 81 -> additionalEvent(level, player, 81);
+                case 82 -> additionalEvent(level, player, 82);
+                case 83 -> additionalEvent(level, player, 83);
+                case 84 -> additionalEvent(level, player, 84);
+                case 85 -> additionalEvent(level, player, 85);
+                case 86 -> additionalEvent(level, player, 86);
+                case 87 -> additionalEvent(level, player, 87);
+                case 88 -> additionalEvent(level, player, 88);
+                case 89 -> additionalEvent(level, player, 89);
+                case 90 -> additionalEvent(level, player, 90);
+                case 91 -> additionalEvent(level, player, 91);
+                case 92 -> additionalEvent(level, player, 92);
+                case 93 -> additionalEvent(level, player, 93);
+                case 94 -> additionalEvent(level, player, 94);
+                case 95 -> additionalEvent(level, player, 95);
+                case 96 -> additionalEvent(level, player, 96);
+                case 97 -> additionalEvent(level, player, 97);
+                case 98 -> additionalEvent(level, player, 98);
+                case 99 -> additionalEvent(level, player, 99);
                 default -> throw new IllegalStateException("Unknown event " + id);
             }
         }
@@ -398,6 +462,83 @@ public final class ChaosEvents {
         var chosen=choices[l.getRandom().nextInt(choices.length)];
         paintSurface(l,p,chosen,chosen,15);
         message(p,"§dХАОС ЛАНДШАФТА! §fЦелая область навсегда преобразована.");
+    }
+
+    /**
+     * 64 additional permanent world transformations. Each ID has its own material,
+     * shape, or generated structure; all edits are written directly to the saved world.
+     */
+    private static void additionalEvent(ServerLevel l, ServerPlayer p, int id) {
+        int cx=p.blockPosition().getX(), cz=p.blockPosition().getZ();
+        int y=surface(l,cx,cz);
+        switch(id) {
+            case 36 -> paintSurface(l,p,Blocks.CLAY,Blocks.MUD,14);
+            case 37 -> paintSurface(l,p,Blocks.SNOW_BLOCK,Blocks.PACKED_ICE,15);
+            case 38 -> paintSurface(l,p,Blocks.COBBLED_DEEPSLATE,Blocks.DEEPSLATE,15);
+            case 39 -> paintSurface(l,p,Blocks.TERRACOTTA,Blocks.RED_SANDSTONE,14);
+            case 40 -> paintSurface(l,p,Blocks.PODZOL,Blocks.DIRT,15);
+            case 41 -> paintSurface(l,p,Blocks.MOSS_BLOCK,Blocks.MOSSY_COBBLESTONE,14);
+            case 42 -> paintSurface(l,p,Blocks.DRIPSTONE_BLOCK,Blocks.TUFF,13);
+            case 43 -> paintSurface(l,p,Blocks.BLACKSTONE,Blocks.BASALT,14);
+            case 44 -> paintSurface(l,p,Blocks.PRISMARINE,Blocks.PRISMARINE_BRICKS,12);
+            case 45 -> paintSurface(l,p,Blocks.BONE_BLOCK,Blocks.SOUL_SAND,13);
+            case 46 -> paintSurface(l,p,Blocks.RED_SAND,Blocks.RED_SANDSTONE,15);
+            case 47 -> paintSurface(l,p,Blocks.MYCELIUM,Blocks.PODZOL,15);
+            case 48 -> paintSurface(l,p,Blocks.QUARTZ_BLOCK,Blocks.NETHERRACK,12);
+            case 49 -> paintSurface(l,p,Blocks.COPPER_BLOCK,Blocks.RAW_COPPER_BLOCK,12);
+            case 50 -> paintSurface(l,p,Blocks.IRON_BLOCK,Blocks.RAW_IRON_BLOCK,10);
+            case 51 -> paintSurface(l,p,Blocks.EMERALD_BLOCK,Blocks.EMERALD_ORE,9);
+            case 52 -> paintSurface(l,p,Blocks.LAPIS_BLOCK,Blocks.LAPIS_ORE,10);
+            case 53 -> paintSurface(l,p,Blocks.REDSTONE_BLOCK,Blocks.REDSTONE_ORE,10);
+            case 54 -> paintSurface(l,p,Blocks.COAL_BLOCK,Blocks.COAL_ORE,12);
+            case 55 -> paintSurface(l,p,Blocks.DIAMOND_BLOCK,Blocks.DIAMOND_ORE,7);
+            case 56 -> paintSurface(l,p,Blocks.AMETHYST_BLOCK,Blocks.CALCITE,12);
+            case 57 -> paintSurface(l,p,Blocks.SPONGE,Blocks.WET_SPONGE,12);
+            case 58 -> paintSurface(l,p,Blocks.HONEY_BLOCK,Blocks.HONEYCOMB_BLOCK,12);
+            case 59 -> paintSurface(l,p,Blocks.SLIME_BLOCK,Blocks.MOSS_BLOCK,15);
+            case 60 -> paintSurface(l,p,Blocks.PUMPKIN,Blocks.COARSE_DIRT,13);
+            case 61 -> paintSurface(l,p,Blocks.MELON,Blocks.ROOTED_DIRT,13);
+            case 62 -> paintSurface(l,p,Blocks.BRICKS,Blocks.MUD_BRICKS,13);
+            case 63 -> paintSurface(l,p,Blocks.POLISHED_ANDESITE,Blocks.ANDESITE,14);
+            case 64 -> paintSurface(l,p,Blocks.POLISHED_DIORITE,Blocks.DIORITE,14);
+            case 65 -> paintSurface(l,p,Blocks.POLISHED_GRANITE,Blocks.GRANITE,14);
+            case 66 -> paintSurface(l,p,Blocks.PRISMARINE_BRICKS,Blocks.DARK_PRISMARINE,12);
+            case 67 -> paintSurface(l,p,Blocks.END_STONE_BRICKS,Blocks.END_STONE,14);
+            case 68 -> paintSurface(l,p,Blocks.PURPUR_BLOCK,Blocks.END_STONE,12);
+            case 69 -> paintSurface(l,p,Blocks.NETHER_BRICKS,Blocks.NETHERRACK,13);
+            case 70 -> paintSurface(l,p,Blocks.RED_NETHER_BRICKS,Blocks.MAGMA_BLOCK,12);
+            case 71 -> paintSurface(l,p,Blocks.WARPED_NYLIUM,Blocks.WARPED_WART_BLOCK,13);
+            case 72 -> paintSurface(l,p,Blocks.CRIMSON_NYLIUM,Blocks.NETHER_WART_BLOCK,13);
+            case 73 -> paintSurface(l,p,Blocks.DARK_OAK_LEAVES,Blocks.DARK_OAK_LOG,12);
+            case 74 -> paintSurface(l,p,Blocks.CHERRY_LEAVES,Blocks.CHERRY_LOG,12);
+            case 75 -> paintSurface(l,p,Blocks.MANGROVE_ROOTS,Blocks.MUD,12);
+            case 76 -> paintSurface(l,p,Blocks.BAMBOO_BLOCK,Blocks.BAMBOO_MOSAIC,12);
+            case 77 -> paintSurface(l,p,Blocks.OAK_PLANKS,Blocks.SPRUCE_PLANKS,13);
+            case 78 -> paintSurface(l,p,Blocks.WHITE_CONCRETE,Blocks.LIGHT_GRAY_CONCRETE,13);
+            case 79 -> paintSurface(l,p,Blocks.BLACK_CONCRETE,Blocks.GRAY_CONCRETE,13);
+            case 80 -> paintSurface(l,p,Blocks.BLUE_ICE,Blocks.PACKED_ICE,14);
+            case 81 -> paintSurface(l,p,Blocks.MAGMA_BLOCK,Blocks.BASALT,12);
+            case 82 -> paintSurface(l,p,Blocks.OBSIDIAN,Blocks.CRYING_OBSIDIAN,10);
+            case 83 -> paintSurface(l,p,Blocks.GLOWSTONE,Blocks.SHROOMLIGHT,10);
+            case 84 -> paintSurface(l,p,Blocks.SEA_LANTERN,Blocks.PRISMARINE,10);
+            case 85 -> paintSurface(l,p,Blocks.TNT,Blocks.RED_SAND,10);
+            case 86 -> paintSurface(l,p,Blocks.BEDROCK,Blocks.STONE,6);
+            case 87 -> paintSurface(l,p,Blocks.COBWEB,Blocks.OAK_LEAVES,12);
+            case 88 -> paintSurface(l,p,Blocks.HAY_BLOCK,Blocks.WHEAT,12);
+            case 89 -> paintSurface(l,p,Blocks.HAY_BLOCK,Blocks.FARMLAND,12);
+            case 90 -> paintSurface(l,p,Blocks.CARVED_PUMPKIN,Blocks.PUMPKIN,12);
+            case 91 -> paintSurface(l,p,Blocks.SEA_LANTERN,Blocks.WATER,10);
+            case 92 -> paintSurface(l,p,Blocks.CORAL_BLOCK,Blocks.TUBE_CORAL_BLOCK,12);
+            case 93 -> paintSurface(l,p,Blocks.DEAD_BRAIN_CORAL_BLOCK,Blocks.DEAD_FIRE_CORAL_BLOCK,12);
+            case 94 -> paintSurface(l,p,Blocks.PACKED_MUD,Blocks.MUD_BRICKS,13);
+            case 95 -> paintSurface(l,p,Blocks.ROOTED_DIRT,Blocks.HANGING_ROOTS,13);
+            case 96 -> paintSurface(l,p,Blocks.SCULK,Blocks.DEEPSLATE,12);
+            case 97 -> paintSurface(l,p,Blocks.SCULK_CATALYST,Blocks.SCULK,9);
+            case 98 -> paintSurface(l,p,Blocks.SCULK_SHRIEKER,Blocks.SCULK,9);
+            case 99 -> paintSurface(l,p,Blocks.SCULK_SENSOR,Blocks.SCULK,11);
+            default -> throw new IllegalStateException("Unknown additional event " + id);
+        }
+        message(p,"§dМИРОВОЕ ПРЕОБРАЖЕНИЕ №"+(id+1)+"! §fЭта область изменена навсегда.");
     }
 
     private static void paintSurface(ServerLevel l,ServerPlayer p,net.minecraft.world.level.block.Block top,
