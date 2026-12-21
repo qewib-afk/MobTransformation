@@ -11,16 +11,13 @@ public final class ClientKeys {
         KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MobTransformation.MOD_ID, "main"));
     public static final KeyMapping OPEN_MENU = new KeyMapping(
         "key.mobtransformation.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORY);
-    public static final KeyMapping RESET = new KeyMapping(
-        "key.mobtransformation.reset", InputConstants.Type.KEYSYM, InputConstants.KEY_R, CATEGORY);
-    public static final KeyMapping ABILITY = new KeyMapping(
-        "key.mobtransformation.ability", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
+    public static final KeyMapping RANDOM_PRANK = new KeyMapping(
+        "key.mobtransformation.random_prank", InputConstants.Type.KEYSYM, InputConstants.KEY_J, CATEGORY);
 
     private ClientKeys() {}
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_MENU);
-        event.register(RESET);
-        event.register(ABILITY);
+        event.register(RANDOM_PRANK);
     }
 }
