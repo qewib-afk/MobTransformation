@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.spider.CaveSpider;
 import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -21,7 +21,7 @@ public final class MobBehaviorEvents {
 
         // These vanilla families do not treat zombies as prey or enemies.
         if (event.getEntity() instanceof Zombie
-            || event.getEntity() instanceof Skeleton
+            || event.getEntity() instanceof AbstractSkeleton
             || event.getEntity() instanceof Spider
             || event.getEntity() instanceof CaveSpider) {
             event.setNewAboutToBeSetTarget(null);
@@ -33,7 +33,7 @@ public final class MobBehaviorEvents {
         for (Mob mob : player.level().getEntitiesOfClass(Mob.class,
             player.getBoundingBox().inflate(16.0),
             candidate -> candidate.isAlive() && candidate.getTarget() == player)) {
-            if (mob instanceof Zombie || mob instanceof Skeleton
+            if (mob instanceof Zombie || mob instanceof AbstractSkeleton
                 || mob instanceof Spider || mob instanceof CaveSpider) {
                 mob.setTarget(null);
             }
