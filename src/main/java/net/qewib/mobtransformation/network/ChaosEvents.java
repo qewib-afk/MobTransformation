@@ -485,7 +485,7 @@ public final class ChaosEvents {
             case 46 -> paintSurface(l,p,Blocks.RED_SAND,Blocks.RED_SANDSTONE,15);
             case 47 -> paintSurface(l,p,Blocks.MYCELIUM,Blocks.PODZOL,15);
             case 48 -> paintSurface(l,p,Blocks.QUARTZ_BLOCK,Blocks.NETHERRACK,12);
-            case 49 -> paintSurface(l,p,Blocks.COPPER_BLOCK,Blocks.RAW_COPPER_BLOCK,12);
+            case 49 -> paintSurface(l,p,Blocks.CUT_COPPER,Blocks.RAW_COPPER_BLOCK,12);
             case 50 -> paintSurface(l,p,Blocks.IRON_BLOCK,Blocks.RAW_IRON_BLOCK,10);
             case 51 -> paintSurface(l,p,Blocks.EMERALD_BLOCK,Blocks.EMERALD_ORE,9);
             case 52 -> paintSurface(l,p,Blocks.LAPIS_BLOCK,Blocks.LAPIS_ORE,10);
@@ -514,8 +514,8 @@ public final class ChaosEvents {
             case 75 -> paintSurface(l,p,Blocks.MANGROVE_ROOTS,Blocks.MUD,12);
             case 76 -> paintSurface(l,p,Blocks.BAMBOO_BLOCK,Blocks.BAMBOO_MOSAIC,12);
             case 77 -> paintSurface(l,p,Blocks.OAK_PLANKS,Blocks.SPRUCE_PLANKS,13);
-            case 78 -> paintSurface(l,p,Blocks.WHITE_CONCRETE,Blocks.LIGHT_GRAY_CONCRETE,13);
-            case 79 -> paintSurface(l,p,Blocks.BLACK_CONCRETE,Blocks.GRAY_CONCRETE,13);
+            case 78 -> paintSurface(l,p,Blocks.WHITE_WOOL,Blocks.LIGHT_GRAY_WOOL,13);
+            case 79 -> paintSurface(l,p,Blocks.BLACK_WOOL,Blocks.GRAY_WOOL,13);
             case 80 -> paintSurface(l,p,Blocks.BLUE_ICE,Blocks.PACKED_ICE,14);
             case 81 -> paintSurface(l,p,Blocks.MAGMA_BLOCK,Blocks.BASALT,12);
             case 82 -> paintSurface(l,p,Blocks.OBSIDIAN,Blocks.CRYING_OBSIDIAN,10);
@@ -528,7 +528,7 @@ public final class ChaosEvents {
             case 89 -> paintSurface(l,p,Blocks.HAY_BLOCK,Blocks.FARMLAND,12);
             case 90 -> paintSurface(l,p,Blocks.CARVED_PUMPKIN,Blocks.PUMPKIN,12);
             case 91 -> paintSurface(l,p,Blocks.SEA_LANTERN,Blocks.WATER,10);
-            case 92 -> paintSurface(l,p,Blocks.CORAL_BLOCK,Blocks.TUBE_CORAL_BLOCK,12);
+            case 92 -> paintSurface(l,p,Blocks.TUBE_CORAL_BLOCK,Blocks.BRAIN_CORAL_BLOCK,12);
             case 93 -> paintSurface(l,p,Blocks.DEAD_BRAIN_CORAL_BLOCK,Blocks.DEAD_FIRE_CORAL_BLOCK,12);
             case 94 -> paintSurface(l,p,Blocks.PACKED_MUD,Blocks.MUD_BRICKS,13);
             case 95 -> paintSurface(l,p,Blocks.ROOTED_DIRT,Blocks.HANGING_ROOTS,13);
