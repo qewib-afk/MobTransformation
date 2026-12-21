@@ -35,6 +35,7 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
         long ready = player.getPersistentData().getLong("mobtransformation.ability_ready").orElse(0L);
         if (now < ready) return;
         player.getPersistentData().putLong("mobtransformation.ability_ready", now + 60);
+        playFormSound(player, form);
         switch (form) {
             case "creeper" -> {
                 level.explode(player, player.getX(), player.getY(), player.getZ(), 4.0F,
@@ -94,6 +95,26 @@ public record AbilityPayload(boolean activate) implements CustomPacketPayload {
                 }
             }
             default -> { }
+        }
+    }
+
+    private static void playFormSound(ServerPlayer player, String form) {
+        net.minecraft.sounds.SoundEvent sound = switch (form) {
+            case "zombie" -> net.minecraft.sounds.SoundEvents.ZOMBIE_AMBIENT;
+            case "skeleton" -> net.minecraft.sounds.SoundEvents.SKELETON_SHOOT;
+            case "spider" -> net.minecraft.sounds.SoundEvents.SPIDER_AMBIENT;
+            case "wolf" -> net.minecraft.sounds.SoundEvents.WOLF_GROWL;
+            case "cow" -> net.minecraft.sounds.SoundEvents.COW_AMBIENT;
+            case "creeper" -> net.minecraft.sounds.SoundEvents.CREEPER_PRIMED;
+            case "enderman" -> net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT;
+            case "bat" -> net.minecraft.sounds.SoundEvents.BAT_TAKEOFF;
+            case "warden" -> net.minecraft.sounds.SoundEvents.WARDEN_SONIC_BOOM;
+            default -> null;
+        };
+        if (sound != null) {
+            float pitch = 0.9F + player.getRandom().nextFloat() * 0.2F;
+            player.level().playSound(null, player.blockPosition(), sound,
+                net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, pitch);
         }
     }
 
